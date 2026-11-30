@@ -23,6 +23,7 @@ export default function Cabecalho() {
       </a>
       <nav aria-label="Seções">
         <a href="#historia">A casa</a>
+        <a href="#musica">Música ao vivo</a>
         <a href="#funciona">Como funciona</a>
         <a href="#visite">Visite</a>
       </nav>
@@ -30,3 +31,4 @@ export default function Cabecalho() {
     </header>
   );
 }
+

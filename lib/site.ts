@@ -1,11 +1,15 @@
 // Edite aqui os textos e dados do restaurante. A landing lê tudo deste arquivo.
 export const site = {
   nome: "Gaita e Assado",
-  chamada: "Costela de fogo de chão, servida na sua mesa.",
+  chamada: "Uma experiência gaúcha de fogo de chão.",
   subchamada:
-    "Rodízio gaúcho assado na brasa, com corte à mesa e atendimento de quem entende de churrasco.",
-  endereco: "Informe o endereço completo aqui",
-  horarios: [{ dia: "Informe os dias", horas: "Informe os horários" }],
-  instagram: "",
+    "Rodízio assado na brasa, corte à mesa e música tradicional gaúcha ao vivo. Sábados, domingos e feriados, a partir das 11h.",
+  endereco: "Roteiro Caminhos de Pedra, 980 – São Pedro, Bento Gonçalves – RS, 95714-000",
+  telefone: "+55 54 99972-2178",
+  telefoneLink: "+5554999722178",
+  horarios: [{ dia: "Sábados, domingos e feriados", horas: "A partir das 11h" }],
+  instagram: "https://www.instagram.com/gaitaeassado/",
+  mapa: "https://www.google.com/maps/search/?api=1&query=Roteiro+Caminhos+de+Pedra%2C+980%2C+S%C3%A3o+Pedro%2C+Bento+Gon%C3%A7alves+-+RS%2C+95714-000",
   maxPorReserva: 30,
 };
+

@@ -64,6 +64,24 @@ export default function Home() {
           </Reveal>
         </section>
 
+        <section className="musica" id="musica">
+          <Reveal className="musica-intro">
+            <span className="musica-selo">TRADIÇÃO GAÚCHA AO VIVO</span>
+            <h2 className="mask"><span>Uma experiência que se ouve, se vê e se prova.</span></h2>
+            <p>Enquanto a carne assa no fogo de chão, a música tradicional gaúcha ao vivo dá o tom do nosso encontro.</p>
+          </Reveal>
+          <div className="musica-galeria">
+            <figure className="musica-foto musica-foto-banda">
+              <Image src="/images/musica-gaucha-ao-vivo.png" alt="Músicos gaúchos tocando violão, bumbo e gaita ao vivo no restaurante" width={900} height={900} sizes="(max-width: 760px) 100vw, 58vw" />
+              <figcaption>O som da tradição acompanha o almoço.</figcaption>
+            </figure>
+            <figure className="musica-foto musica-foto-musicos">
+              <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={900} height={1200} sizes="(max-width: 760px) 100vw, 34vw" />
+              <figcaption>Gaita, violão e identidade gaúcha.</figcaption>
+            </figure>
+          </div>
+        </section>
+
         <section className="linhas" aria-label="O que você encontra">
           <Reveal className="linha-item">
             <h3>No fogo de chão</h3>
@@ -108,7 +126,8 @@ export default function Home() {
         <section className="visite" id="visite">
           <Reveal className="visite-info">
             <h2 className="mask"><span>Venha nos visitar</span></h2>
-            <p className="visite-end">{site.endereco}</p>
+            <a className="visite-end" href={site.mapa} target="_blank" rel="noreferrer">{site.endereco}<span>Ver no mapa ↗</span></a>
+            <a className="visite-telefone" href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
             <dl>
               {site.horarios.map((h) => (
                 <div key={h.dia}>
@@ -127,8 +146,12 @@ export default function Home() {
 
       <footer className="rodape">
         <span>© {new Date().getFullYear()} {site.nome}</span>
-        {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a>}
+        <div className="rodape-links">
+          <a href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
+          {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}
+        </div>
       </footer>
     </>
   );
 }
+

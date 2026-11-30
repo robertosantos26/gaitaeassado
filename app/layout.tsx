@@ -18,11 +18,11 @@ const texto = Source_Sans_3({
 export const metadata: Metadata = {
   title: "Gaita e Assado | Rodízio gaúcho de fogo de chão",
   description:
-    "Costela e carnes assadas na brasa, com corte à mesa. Faça sua reserva online no Gaita e Assado.",
+    "Uma experiência gaúcha com fogo de chão, rodízio e música tradicional ao vivo. Sábados, domingos e feriados a partir das 11h, em Bento Gonçalves.",
   icons: { icon: "/images/logo.jpg", shortcut: "/images/logo.jpg", apple: "/images/logo.jpg" },
   openGraph: {
     title: "Gaita e Assado",
-    description: "Rodízio gaúcho de fogo de chão. Faça sua reserva online.",
+    description: "Experiência gaúcha, fogo de chão e música tradicional ao vivo em Bento Gonçalves.",
     images: ["/images/gaucho-costela.webp"],
   },
 };

@@ -63,9 +63,20 @@
 .g-form label { display: grid; gap: .3rem; font-family: var(--f-titulo); font-weight: 600; font-size: .88rem; }
 .g-form .g-btn { padding: .8rem; font-size: 1rem; }
 
+.g-garcom { max-width: 900px; }
+.g-garcom-abertura { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.g-garcom-abertura h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); text-transform: capitalize; }
+.g-garcom-resumo { display: grid; text-align: right; color: var(--suave); }
+.g-garcom-resumo strong { font: 700 2rem/1 var(--f-titulo); color: var(--ink); }
+.g-garcom-chegou { min-height: 48px; width: 100%; font-size: 1rem; }
+.g-garcom .g-lista-topo { margin-bottom: .2rem; }
+.g-garcom .g-reserva { padding: 1.15rem 1.25rem; }
+@media (max-width: 560px) { .g-garcom-abertura { align-items: start; } .g-garcom-resumo { font-size: .84rem; } }
+
 @media print {
   .g-topo, .g-nao-imprimir, .g-controles { display: none !important; }
   .g, .g-reserva, .g-kpi { background: #fff; }
   .g-so-impressao { display: block; font-size: 1.3rem; text-transform: capitalize; }
   .g-reserva { break-inside: avoid; opacity: 1 !important; }
 }
+

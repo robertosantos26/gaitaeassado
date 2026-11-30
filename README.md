@@ -33,3 +33,11 @@ marcar chegada/cancelamento e código de 4 dígitos dos garçons (usado na Fase 
 
 Variáveis novas: `GESTAO_USUARIO`, `GESTAO_SENHA`, `GESTAO_SEGREDO` (veja `.env.example`).
 Nenhuma mudança no banco: usa as tabelas da Fase 1.
+
+## Fase 3: Garçons (`/garcom`)
+
+O garçom entra com o código de 4 dígitos gerado pela gestão para o dia. A tela mostra somente
+reservas confirmadas e chegadas de hoje, com nome, código, telefone, quantidade de pessoas e
+observações. O botão “Marcar chegada” atualiza a reserva para `compareceu`. O acesso expira
+em 12 horas e deixa de valer quando muda o dia. Nenhuma alteração no banco é necessária.
+

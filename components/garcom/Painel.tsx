@@ -34,7 +34,7 @@ export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; 
   }
   async function sair() { await fetch("/api/garcom/logout", { method: "POST" }); router.replace("/garcom/login"); router.refresh(); }
   return <>
-    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/"><Image src="/images/logo.jpg" alt="" width={42} height={42} /><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Equipe de salão</span><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
+    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/"><Image src="/images/logo.jpg" alt="" width={42} height={42} /><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Equipe de salão</span><a className="g-btn g-btn-claro" href="/garcom/comandas">Comandas</a><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
     <main className="g-main g-garcom">
       <section className="g-garcom-abertura"><div><p className="g-meta">{new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p><h1>Reservas de hoje</h1></div><div className="g-garcom-resumo"><strong>{ativos.length}</strong><span>reservas · {pessoas} pessoas</span></div></section>
       {erro && <p className="g-erro" role="alert">{erro}</p>}

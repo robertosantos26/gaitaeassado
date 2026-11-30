@@ -14,9 +14,11 @@ export default function Painel({ children }: { children: React.ReactNode }) {
           <Image src="/images/logo.jpg" alt="" width={36} height={36} />
           <strong>Gestão</strong>
         </div>
+        <a href="/gestao/comandas" className="g-topo-link">Comandas e caixa</a>
         <Sair />
       </header>
       {children}
     </>
   );
 }
+

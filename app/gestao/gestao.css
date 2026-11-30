@@ -104,3 +104,132 @@
   .g-reserva { break-inside: avoid; opacity: 1 !important; }
 }
 
+/* Comandas */
+.g-topo-link { color: #f4e9cf; font: 600 .92rem var(--f-titulo); text-decoration: none; margin-left: auto; padding: .5rem .8rem; border: 1px solid rgba(239,221,181,.25); border-radius: 8px; }
+.g-topo-link:hover { border-color: #f26b1d; color: #fff; }
+.g-comandas-main, .g-caixa-comandas { max-width: 1180px; }
+.g-comandas-capa { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; padding: .3rem 0 .6rem; }
+.g-comandas-capa h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .3rem 0 .55rem; }
+.g-comandas-capa p, .g-comandas-card-top p, .g-cardapio-cabecalho p { color: var(--suave); }
+.g-garcom-root .g-comandas-capa h1 { color: #efddb5; }
+.g-garcom-root .g-comandas-capa p { color: #c2b69f; }
+.g-comandas-total { display: grid; text-align: right; color: var(--suave); }
+.g-comandas-total strong { color: #efddb5; font: 800 2.4rem/1 var(--f-titulo); }
+.g-comandas-grid { display: grid; grid-template-columns: minmax(300px,.85fr) minmax(0,1.15fr); gap: 1rem; align-items: start; }
+.g-comandas-card { display: grid; gap: 1rem; align-content: start; padding: clamp(1rem,2vw,1.4rem); border: 1px solid var(--linha); border-radius: 14px; background: var(--branco); }
+.g-garcom-root .g-comandas-card { box-shadow: 0 16px 36px rgba(0,0,0,.2); }
+.g-comandas-card-top { display: flex; align-items: center; gap: .8rem; }
+.g-comandas-card-top h2 { font-size: 1.15rem; }
+.g-comandas-passo { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: rgba(242,107,29,.14); color: #f26b1d; font: 800 1rem var(--f-titulo); }
+.g-comandas-card label, .g-produto-config label { display: grid; gap: .35rem; font: 600 .9rem var(--f-titulo); }
+.g-comandas-card select, .g-comandas-card input { width: 100%; min-width: 0; }
+.g-comandas-pessoas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.g-comandas-ajuda { color: var(--suave); }
+.g-comandas-alerta { padding: .7rem; border-radius: 8px; background: rgba(242,107,29,.1); color: #e99561; font-size: .9rem; }
+.g-comandas-links { display: grid; gap: .55rem; }
+.g-comanda-link { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--linha); border-radius: 10px; text-decoration: none; color: var(--ink); transition: border .2s, transform .2s; }
+.g-comanda-link:hover { border-color: #f26b1d; transform: translateY(-1px); }
+.g-comanda-link span:first-child { display: grid; gap: .2rem; }
+.g-comanda-link b { font: 800 1.12rem var(--f-titulo); }
+.g-comanda-link small { color: var(--suave); }
+.g-comanda-link span:last-child { color: #f26b1d; font-size: 1.8rem; }
+.g-comanda-main { max-width: 1260px; }
+.g-comanda-titulo { display: grid; gap: .6rem; }
+.g-comanda-titulo > div { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.g-comanda-titulo h1 { font-size: clamp(1.8rem,4vw,2.6rem); color: #efddb5; margin: .2rem 0; }
+.g-comanda-titulo h1 b { color: #f26b1d; }
+.g-comanda-titulo p { color: var(--suave); }
+.g-comanda-total-atual { display: grid; text-align: right; gap: .2rem; }
+.g-comanda-total-atual small { color: var(--suave); }
+.g-comanda-total-atual strong { font: 800 1.6rem var(--f-titulo); color: #efddb5; }
+.g-comanda-colunas { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(300px,.8fr); gap: 1rem; align-items: start; }
+.g-cardapio { min-height: 400px; }
+.g-busca-bebida { width: 100%; }
+.g-categorias { display: flex; flex-wrap: wrap; gap: .45rem; }
+.g-categoria { border: 1px solid var(--linha); color: var(--ink); background: transparent; border-radius: 99px; padding: .4rem .8rem; cursor: pointer; font: 600 .84rem var(--f-titulo); }
+.g-categoria.ativa, .g-categoria:hover { background: #f26b1d; color: #fff; border-color: #f26b1d; }
+.g-bebidas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.g-bebida { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 94px; padding: .75rem; border: 1px solid var(--linha); border-radius: 10px; }
+.g-bebida > div { display: grid; gap: .12rem; }
+.g-bebida h3 { font: 600 .96rem var(--f-titulo); }
+.g-bebida small { color: var(--suave); }
+.g-bebida strong { color: #f26b1d; font: 700 .98rem var(--f-titulo); }
+.g-bebida-add { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; border: 0; color: #fff; background: #d9570f; font: 700 1.5rem var(--f-titulo); cursor: pointer; }
+.g-bebida-add:hover { background: #f26b1d; transform: scale(1.04); }
+.g-bebida-add span { font-size: .95rem; }
+.g-bebida-add b { font-size: 1.25rem; }
+.g-pedido-card { position: sticky; top: 1rem; }
+.g-pedido-gravado, .g-pedido-rascunho { display: grid; gap: .5rem; }
+.g-pedido-gravado { border-bottom: 1px solid var(--linha); padding-bottom: .8rem; }
+.g-pedido-gravado h3, .g-pedido-rascunho h3 { display: flex; justify-content: space-between; font: 700 .9rem var(--f-titulo); }
+.g-pedido-gravado p, .g-pedido-rascunho > p { color: var(--suave); font-size: .9rem; }
+.g-pedido-gravado h3 { color: var(--suave); }
+.g-pedido-rascunho h3 small { color: var(--suave); font: 400 .82rem var(--f-texto); }
+.g-pedido-linha { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px dashed var(--linha); font-size: .86rem; }
+.g-pedido-linha > span:first-child { display: grid; gap: .12rem; }
+.g-pedido-linha small { color: var(--suave); }
+.g-pedido-linha.cancelado { opacity: .55; text-decoration: line-through; }
+.g-pedido-qtd { display: flex; align-items: center; gap: .55rem; }
+.g-pedido-qtd button { width: 30px; height: 30px; border: 1px solid var(--linha); background: transparent; color: var(--ink); border-radius: 50%; cursor: pointer; font-size: 1.05rem; }
+.g-pedido-total { display: flex; justify-content: space-between; align-items: center; padding-top: .5rem; }
+.g-pedido-total strong { color: #f26b1d; font: 800 1.2rem var(--f-titulo); }
+.g-pedido-confirmar, .g-pedido-voltar { width: 100%; text-align: center; }
+.g-pedido-voltar { text-decoration: none; }
+.g-caixa-comandas { max-width: 1160px; }
+.g-comandas-kicker { color: var(--brasa-esc); font: 700 .76rem var(--f-titulo); letter-spacing: .13em; }
+.g-comandas-filtros { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.g-comandas-filtros input { min-width: min(300px, 100%); }
+.g-comandas-tabs { display: flex; gap: .35rem; border-bottom: 1px solid var(--linha); }
+.g-comandas-tabs button { border: 0; border-bottom: 2px solid transparent; padding: .7rem .8rem; background: none; color: var(--suave); cursor: pointer; font: 600 .9rem var(--f-titulo); }
+.g-comandas-tabs button.ativa { color: var(--brasa-esc); border-bottom-color: var(--brasa); }
+.g-caixa-comanda-lista { display: grid; gap: .8rem; }
+.g-caixa-comanda { padding: 1rem 1.2rem; background: var(--branco); border: 1px solid var(--linha); border-radius: 12px; display: grid; gap: .75rem; }
+.g-caixa-comanda > header, .g-caixa-comanda > footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.g-caixa-comanda h2 { font-size: 1.25rem; margin: .2rem 0; }
+.g-caixa-comanda header p, .g-caixa-comanda footer small { color: var(--suave); font-size: .9rem; }
+.g-caixa-comanda-total { font: 800 1.45rem var(--f-titulo); color: var(--brasa-esc); white-space: nowrap; }
+.g-caixa-linhas { display: grid; }
+.g-caixa-linha { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--linha); padding: .55rem 0; }
+.g-caixa-linha > span:first-child { display: grid; gap: .15rem; }
+.g-caixa-linha small { color: var(--suave); }
+.g-caixa-linha.cancelado { opacity: .55; text-decoration: line-through; }
+.g-cancelar-lancamento { display: block; color: var(--vermelho); font-size: .78rem; }
+.g-cardapio-gestao { display: grid; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--linha); scroll-margin-top: 1rem; }
+.g-cardapio-cabecalho h2 { font-size: 1.5rem; margin: .2rem 0; }
+.g-cardapio-tabela { display: grid; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+.g-nova-mesa { display: flex; align-items: end; gap: .7rem; }
+.g-nova-mesa label { display: grid; gap: .3rem; font: 600 .82rem var(--f-titulo); }
+.g-nova-mesa input { width: 130px; }
+.g-mesa-config { grid-template-columns: minmax(120px, .8fr) minmax(150px, 1fr) 130px auto; }
+.g-novo-produto { display: grid; grid-template-columns: minmax(170px,1.2fr) minmax(140px,.8fr) minmax(100px,.55fr) auto; align-items: end; gap: .7rem; }
+.g-novo-produto label { display: grid; gap: .3rem; font: 600 .82rem var(--f-titulo); }
+.g-novo-produto input { width: 100%; min-width: 0; }
+.g-produto-config { display: grid; grid-template-columns: 1fr minmax(120px,160px) 130px auto; gap: .8rem; align-items: center; padding: .65rem .8rem; background: var(--branco); border-bottom: 1px solid var(--linha); }
+.g-produto-config:last-child { border-bottom: 0; }
+.g-produto-config > div { display: grid; gap: .12rem; }
+.g-produto-config small { color: var(--suave); }
+.g-produto-config label { font-size: .78rem; }
+.g-produto-config input:not([type=checkbox]) { width: 100%; min-width: 0; padding: .45rem .55rem; }
+.g-produto-ativo { display: flex !important; align-items: center; gap: .4rem !important; }
+.g-produto-ativo input { accent-color: var(--brasa); }
+.g-garcom-root .g-comandas-card input, .g-garcom-root .g-comandas-card select { color: #f4e9cf; }
+@media (max-width: 850px) { .g-comandas-grid, .g-comanda-colunas { grid-template-columns: 1fr; } .g-pedido-card { position: static; } }
+@media (max-width: 620px) {
+  .g-comandas-capa { align-items: start; flex-direction: column; }
+  .g-comandas-total { text-align: left; }
+  .g-garcom-topo-legenda { display: none; }
+  .g-comandas-filtros { align-items: stretch; flex-direction: column; }
+  .g-comandas-filtros input { width: 100%; }
+  .g-bebidas { grid-template-columns: 1fr; }
+  .g-caixa-comanda > header, .g-caixa-comanda > footer { align-items: start; flex-direction: column; }
+  .g-produto-config { grid-template-columns: 1fr 1fr; }
+  .g-produto-config > div { grid-column: 1 / -1; }
+  .g-mesa-config { grid-template-columns: 1fr 1fr; }
+  .g-mesa-config > div { grid-column: 1 / -1; }
+  .g-nova-mesa { align-items: end; }
+  .g-novo-produto { grid-template-columns: 1fr 1fr; }
+  .g-novo-produto button { grid-column: 1 / -1; }
+  .g-comanda-titulo > div { align-items: start; flex-direction: column; }
+  .g-comanda-total-atual { text-align: left; }
+}
+

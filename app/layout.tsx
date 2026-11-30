@@ -18,7 +18,7 @@ const texto = Source_Sans_3({
 export const metadata: Metadata = {
   title: "Gaita e Assado | Rodízio gaúcho de fogo de chão",
   description:
-    "Uma experiência gaúcha com fogo de chão, rodízio e música tradicional ao vivo. Sábados, domingos e feriados a partir das 11h, em Bento Gonçalves.",
+    "Uma experiência gaúcha com fogo de chão, rodízio e música tradicional ao vivo. Sábados, domingos e feriados a partir das 11:30h, em Bento Gonçalves.",
   icons: { icon: "/images/logo.jpg", shortcut: "/images/logo.jpg", apple: "/images/logo.jpg" },
   openGraph: {
     title: "Gaita e Assado",

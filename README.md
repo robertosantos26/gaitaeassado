@@ -41,11 +41,15 @@ reservas confirmadas e chegadas de hoje, com nome, código, telefone, quantidade
 observações. O botão “Marcar chegada” atualiza a reserva para `compareceu`. O acesso expira
 em 12 horas e deixa de valer quando muda o dia. Nenhuma alteração no banco é necessária.
 
-## Fase 4: Comandas (`/garcom/comandas` e `/gestao/comandas`)
+## Fase 4: Comandas (`/garcom` e `/gestao/comandas`)
 
 Para ativar, execute `supabase/comandas.sql` uma vez no SQL Editor do Supabase. O script cria
 20 mesas iniciais e o catálogo de bebidas; os preços começam em R$ 0,00 para serem preenchidos
 em **Gestão → Comandas e caixa → Bebidas e preços** antes de liberar os itens aos garçons.
+
+No link único `/garcom`, a primeira tela é o mapa das mesas; a aba Reservas mantém a lista de chegadas.
+Mesas ocupadas aparecem em verde, mesas com mais de uma comanda em amarelo e mesas livres em cinza.
+Ao tocar numa mesa é possível retomar qualquer comanda aberta ou abrir outra para um grupo separado.
 
 O garçom abre uma comanda por grupo, escolhe a mesa e informa adultos e crianças. A comanda recebe
 um número único, mesmo quando já há outras contas na mesa. Bebidas são pesquisáveis por nome e

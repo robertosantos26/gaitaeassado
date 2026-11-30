@@ -8,7 +8,7 @@ type Item = { id: string; nome_produto: string; preco_unit_centavos: number; qua
 type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
 const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default function ComandaPainel({ comanda, itens: itensIniciais, produtos }: { comanda: Comanda; itens: Item[]; produtos: Produto[] }) {
+export default function ComandaPainel({ comanda, itens: itensIniciais, produtos, onVoltar, onAtualizado }: { comanda: Comanda; itens: Item[]; produtos: Produto[]; onVoltar: () => void; onAtualizado: () => void }) {
   const router = useRouter();
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("Todas");
@@ -45,15 +45,13 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos 
       const data = await res.json();
       if (res.status === 401) { router.replace("/garcom/login"); return; }
       if (!res.ok) { setErro(data.erro || "Não foi possível lançar o pedido. Confira a comanda com o caixa."); return; }
-      setCarrinho({}); setLote(""); router.refresh();
+      setCarrinho({}); setLote(""); onAtualizado();
     } catch { setErro("Sem conexão. O pedido pode não ter sido enviado. Confira a comanda antes de tentar novamente."); }
     finally { setOcupado(false); }
   }
 
-  return <>
-    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/garcom/comandas"><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Mesa {comanda.mesa_numero} · Comanda #{comanda.numero}</span><a className="g-btn g-btn-claro" href="/garcom/comandas">Comandas</a></header>
-    <main className="g-main g-comanda-main">
-      <section className="g-comanda-titulo"><a href="/garcom/comandas" className="g-garcom-voltar">‹ Todas as comandas</a><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Comanda <b>#{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
+  return <main className="g-main g-comanda-main">
+      <section className="g-comanda-titulo"><button type="button" onClick={onVoltar} className="g-garcom-voltar">‹ Voltar ao mapa de mesas</button><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Comanda <b>#{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
       {comanda.status !== "aberta" && <p className="g-erro">Esta comanda foi encerrada. Fale com o caixa para qualquer ajuste.</p>}
       {erro && <p className="g-erro" role="alert">{erro}</p>}
       <div className="g-comanda-colunas">
@@ -69,10 +67,9 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos 
           <div className="g-pedido-rascunho"><h3>Novo pedido <small>{selecionados.reduce((s, x) => s + x.quantidade, 0)} itens</small></h3>{selecionados.length ? selecionados.map(({ produto, quantidade }) => <div className="g-pedido-linha" key={produto.id}><span>{produto.nome}<small>{dinheiro(produto.preco_centavos)} cada</small></span><div className="g-pedido-qtd"><button type="button" onClick={() => mudar(produto.id, -1)} aria-label={`Remover ${produto.nome}`}>−</button><b>{quantidade}</b><button type="button" onClick={() => mudar(produto.id, 1)} aria-label={`Adicionar ${produto.nome}`}>+</button></div></div>) : <p>Adicione bebidas para montar o pedido.</p>}</div>
           <div className="g-pedido-total"><span>Total do novo pedido</span><strong>{dinheiro(totalNovo)}</strong></div>
           <button className="g-btn g-btn-principal g-pedido-confirmar" disabled={!selecionados.length || ocupado || comanda.status !== "aberta"} onClick={confirmar}>{ocupado ? "Enviando pedido…" : "Confirmar pedido na comanda"}</button>
-          <a className="g-btn g-btn-claro g-pedido-voltar" href="/garcom/comandas">Voltar às comandas</a>
+          <button type="button" className="g-btn g-btn-claro g-pedido-voltar" onClick={onVoltar}>Voltar ao mapa</button>
         </aside>
       </div>
-    </main>
-  </>;
+    </main>;
 }
 

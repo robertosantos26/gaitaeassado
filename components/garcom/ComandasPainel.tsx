@@ -6,67 +6,77 @@ import { useRouter } from "next/navigation";
 type Mesa = { numero: number; nome: string };
 type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
 type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
-const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default function ComandasPainel() {
+export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => void }) {
   const router = useRouter();
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [comandas, setComandas] = useState<Comanda[]>([]);
-  const [mesa, setMesa] = useState("");
+  const [busca, setBusca] = useState("");
+  const [mesaAtual, setMesaAtual] = useState<Mesa | null>(null);
   const [adultos, setAdultos] = useState(1);
   const [criancas, setCriancas] = useState(0);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
+  async function carregar() {
+    const res = await fetch("/api/garcom/comandas", { cache: "no-store" });
+    if (res.status === 401) { router.replace("/garcom/login"); return; }
+    const data = await res.json();
+    if (!res.ok) { setErro(data.erro || "Não foi possível carregar o mapa de mesas."); return; }
+    setMesas(data.mesas); setProdutos(data.produtos); setComandas(data.comandas);
+  }
   useEffect(() => {
-    fetch("/api/garcom/comandas").then(async (res) => {
-      if (res.status === 401) { router.replace("/garcom/login"); return; }
-      const data = await res.json();
-      if (!res.ok) { setErro(data.erro || "Não foi possível carregar as comandas."); return; }
-      setMesas(data.mesas); setProdutos(data.produtos); setComandas(data.comandas);
-      if (data.mesas.length) setMesa(String(data.mesas[0].numero));
-    }).catch(() => setErro("Sem conexão. Tente novamente."));
+    carregar().catch(() => setErro("Sem conexão. Tente novamente."));
+    const t = setInterval(() => document.visibilityState === "visible" && carregar().catch(() => {}), 20000);
+    return () => clearInterval(t);
   }, [router]);
 
-  const contagemMesas = useMemo(() => comandas.reduce<Record<number, number>>((r, c) => { r[c.mesa_numero] = (r[c.mesa_numero] || 0) + 1; return r; }, {}), [comandas]);
+  const porMesa = useMemo(() => comandas.reduce<Record<number, Comanda[]>>((r, c) => { (r[c.mesa_numero] ??= []).push(c); return r; }, {}), [comandas]);
+  const termo = busca.trim().toLocaleLowerCase("pt-BR");
+  const filtradas = mesas.filter((m) => !termo || m.nome.toLocaleLowerCase("pt-BR").includes(termo) || String(m.numero).includes(termo) || (porMesa[m.numero] ?? []).some((c) => String(c.numero).includes(termo)));
+  const ocupadas = filtradas.filter((m) => (porMesa[m.numero] ?? []).length > 0);
+  const livres = filtradas.filter((m) => (porMesa[m.numero] ?? []).length === 0);
   const semPreco = produtos.filter((p) => p.preco_centavos <= 0).length;
 
+  function escolherMesa(m: Mesa) { setErro(""); setAdultos(1); setCriancas(0); setMesaAtual(m); }
   async function abrir(e: React.FormEvent) {
-    e.preventDefault(); setErro(""); setOcupado(true);
+    e.preventDefault(); if (!mesaAtual) return;
+    setErro(""); setOcupado(true);
     try {
-      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: Number(mesa), adultos, criancas }) });
+      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: mesaAtual.numero, adultos, criancas }) });
       const data = await res.json();
       if (res.status === 401) { router.replace("/garcom/login"); return; }
       if (!res.ok) { setErro(data.erro || "Não foi possível abrir a comanda."); return; }
-      router.push(`/garcom/comandas/${data.comanda.id}`);
+      setMesaAtual(null); await carregar(); onOpen(data.comanda.id);
     } catch { setErro("Sem conexão. Tente novamente."); }
     finally { setOcupado(false); }
   }
 
-  return <>
-    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/garcom"><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Comandas · Equipe de salão</span><a className="g-btn g-btn-claro" href="/garcom">Reservas</a></header>
-    <main className="g-main g-comandas-main">
-      <section className="g-comandas-capa"><div><span className="g-garcom-sinal">SALÃO · PEDIDOS</span><h1>Comandas</h1><p>Abra uma conta por grupo. Uma mesa pode ter várias comandas.</p></div><div className="g-comandas-total"><strong>{comandas.length}</strong><span>abertas agora</span></div></section>
-      {erro && <p className="g-erro" role="alert">{erro}</p>}
-      <div className="g-comandas-grid">
-        <form className="g-comandas-card" onSubmit={abrir}>
-          <div className="g-comandas-card-top"><span className="g-comandas-passo">01</span><div><h2>Abrir comanda</h2><p>Identifique a mesa e o grupo.</p></div></div>
-          <label>Mesa<select required value={mesa} onChange={(e) => setMesa(e.target.value)}><option value="" disabled>Escolha a mesa</option>{mesas.map((m) => <option key={m.numero} value={m.numero}>{m.nome}{contagemMesas[m.numero] ? ` · ${contagemMesas[m.numero]} aberta(s)` : ""}</option>)}</select></label>
-          <div className="g-comandas-pessoas">
-            <label>Adultos<input type="number" min={0} max={30} required value={adultos} onChange={(e) => setAdultos(Number(e.target.value))} /></label>
-            <label>Crianças<input type="number" min={0} max={30} required value={criancas} onChange={(e) => setCriancas(Number(e.target.value))} /></label>
-          </div>
-          <p className="g-comandas-ajuda">Total do grupo: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>
-          <button className="g-btn g-btn-principal" disabled={ocupado || !mesas.length || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir e lançar bebidas"}</button>
-          {semPreco > 0 && <p className="g-comandas-alerta">{semPreco} bebida(s) aguardam preço na gestão e não podem ser lançadas.</p>}
-        </form>
-        <section className="g-comandas-card g-comandas-abertas">
-          <div className="g-comandas-card-top"><span className="g-comandas-passo">02</span><div><h2>Em atendimento</h2><p>Toque em uma comanda para continuar o pedido.</p></div></div>
-          {!comandas.length ? <p className="g-vazio">Nenhuma comanda aberta por enquanto.</p> : <div className="g-comandas-links">{comandas.map((c) => <a key={c.id} href={`/garcom/comandas/${c.id}`} className="g-comanda-link"><span><b>#{c.numero}</b><small>Mesa {c.mesa_numero} · {c.adultos} adultos, {c.criancas} crianças</small></span><span aria-hidden="true">›</span></a>)}</div>}
-        </section>
-      </div>
-    </main>
-  </>;
+  return <main className="g-main g-mapa-mesas">
+    <section className="g-mapa-topo"><div><span className="g-garcom-sinal">SALÃO · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span><h1>Mesas e comandas</h1><p>Escolha uma mesa para abrir ou continuar uma conta.</p></div><label className="g-mapa-busca"><span className="sr-only">Buscar mesa ou comanda</span><input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nº da mesa ou comanda…" /></label></section>
+    {erro && !mesaAtual && <p className="g-erro" role="alert">{erro}</p>}
+    {semPreco > 0 && <p className="g-comandas-alerta">{semPreco} bebida(s) sem preço configurado. Peça à gestão para atualizar o cardápio.</p>}
+    <section className="g-mapa-secao"><div className="g-mapa-secao-titulo"><h2>Pedidos em andamento</h2><span>{ocupadas.length}</span><small>mesas</small></div>
+      {!ocupadas.length ? <p className="g-mapa-vazio">Nenhuma mesa com pedido em andamento.</p> : <div className="g-mesas-grade">{ocupadas.map((m) => {
+        const lista = porMesa[m.numero] ?? [];
+        const dividida = lista.length > 1;
+        return <button key={m.numero} className={`g-mesa-tile ${dividida ? "dividida" : "ocupada"}`} onClick={() => escolherMesa(m)} aria-label={`${m.nome}, ${lista.length} comanda(s) aberta(s)`}>
+          {dividida && <svg className="g-mesa-cadeado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12v11H6z" /></svg>}
+          <b>{String(m.numero).padStart(2, "0")}</b><small>{lista.length === 1 ? `#${lista[0].numero}` : `${lista.length} comandas`}</small>
+        </button>;
+      })}</div>}
+    </section>
+    <section className="g-mapa-secao g-mapa-livres"><div className="g-mapa-secao-titulo"><h2>Mesas livres</h2><span>{livres.length}</span><small>disponíveis</small></div>
+      {!livres.length ? <p className="g-mapa-vazio">Todas as mesas estão em atendimento.</p> : <div className="g-mesas-grade">{livres.map((m) => <button key={m.numero} className="g-mesa-tile livre" onClick={() => escolherMesa(m)} aria-label={`Abrir comanda na ${m.nome}`}><small>ABRIR</small><b>{String(m.numero).padStart(2, "0")}</b></button>)}</div>}
+    </section>
+    <div className="g-mapa-legenda"><span><i className="verde" />1 comanda aberta</span><span><i className="amarelo" />Mais de 1 comanda na mesa</span><span><i className="cinza" />Mesa livre</span></div>
+    {mesaAtual && <div className="g-modal-fundo" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setMesaAtual(null)}><section className="g-modal-mesa" role="dialog" aria-modal="true" aria-labelledby="titulo-mesa">
+      <button type="button" className="g-modal-fechar" onClick={() => setMesaAtual(null)} aria-label="Fechar">×</button>
+      <span className="g-garcom-sinal">{mesaAtual.nome.toLocaleUpperCase("pt-BR")}</span><h2 id="titulo-mesa">Comandas da mesa</h2>
+      {(porMesa[mesaAtual.numero] ?? []).length > 0 && <div className="g-modal-comandas">{(porMesa[mesaAtual.numero] ?? []).map((c) => <button key={c.id} onClick={() => { setMesaAtual(null); onOpen(c.id); }}><span><b>Continuar #{c.numero}</b><small>{c.adultos} adultos · {c.criancas} crianças</small></span><span>›</span></button>)}</div>}
+      <form className="g-form g-form-mesa" onSubmit={abrir}><h3>{porMesa[mesaAtual.numero]?.length ? "Abrir outra comanda nesta mesa" : "Nova comanda"}</h3><div className="g-comandas-pessoas"><label>Adultos<input type="number" min={0} max={30} required value={adultos} onChange={(e) => setAdultos(Number(e.target.value))} /></label><label>Crianças<input type="number" min={0} max={30} required value={criancas} onChange={(e) => setCriancas(Number(e.target.value))} /></label></div><p className="g-comandas-ajuda">Total: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>{erro && <p className="g-erro" role="alert">{erro}</p>}<button className="g-btn g-btn-principal" disabled={ocupado || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir comanda"}</button></form>
+    </section></div>}
+  </main>;
 }
 

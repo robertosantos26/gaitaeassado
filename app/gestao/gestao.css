@@ -65,10 +65,11 @@
 
 .g-garcom-root { --ink: #f4e9cf; --papel: #14100d; --branco: #1f1914; --linha: rgba(239,221,181,.18); --suave: #c2b69f; --brasa: #f26b1d; --brasa-esc: #d9570f; --verde: #8db997; --vermelho: #ff9b89; background: var(--papel); color: var(--ink); }
 .g-garcom-root .g-topo { min-height: 74px; border-bottom: 1px solid var(--linha); }
+.g-garcom-root .g-topo { background: #14100d; color: #f4e9cf; }
 .g-garcom-root .g-marca { color: #efddb5; text-decoration: none; }
 .g-garcom-topo { gap: 1rem; }
 .g-garcom-topo-legenda { font-family: var(--f-titulo); font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
-.g-garcom-topo .g-btn-claro { margin-left: auto; background: transparent; color: var(--ink); border-color: var(--linha); }
+.g-garcom-topo .g-btn-claro { margin-left: auto; background: #1f1914; color: #f4e9cf; border-color: rgba(239,221,181,.3); }
 .g-garcom { max-width: 900px; }
 .g-garcom-abertura { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .g-garcom-abertura h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); text-transform: capitalize; }
@@ -176,6 +177,10 @@
 .g-pedido-confirmar, .g-pedido-voltar { width: 100%; text-align: center; }
 .g-pedido-voltar { text-decoration: none; }
 .g-caixa-comandas { max-width: 1160px; }
+.g-abas-navegacao { display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--linha); }
+.g-abas-navegacao a { display: inline-flex; align-items: center; padding: .7rem .9rem; color: var(--suave); border-bottom: 2px solid transparent; text-decoration: none; font: 600 .9rem var(--f-titulo); }
+.g-abas-navegacao a:hover, .g-abas-navegacao a.ativa { color: var(--brasa-esc); border-bottom-color: var(--brasa); }
+.g-abas-navegacao a:focus-visible { outline: 3px solid rgba(217,87,15,.35); outline-offset: 2px; }
 .g-comandas-kicker { color: var(--brasa-esc); font: 700 .76rem var(--f-titulo); letter-spacing: .13em; }
 .g-comandas-filtros { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .g-comandas-filtros input { min-width: min(300px, 100%); }

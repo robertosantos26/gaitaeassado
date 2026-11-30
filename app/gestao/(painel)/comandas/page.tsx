@@ -1,8 +1,8 @@
-import ComandasGestao from "@/components/gestao/Comandas";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default function ComandasPage() {
-  return <ComandasGestao />;
+  redirect("/gestao?aba=comandas");
 }
 

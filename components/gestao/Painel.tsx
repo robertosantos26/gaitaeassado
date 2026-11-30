@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import AbasGestao from "@/components/gestao/Abas";
+import ComandasGestao from "@/components/gestao/Comandas";
 
 type Status = "confirmada" | "cancelada" | "compareceu" | "nao_compareceu";
 export type Reserva = {
@@ -39,10 +41,10 @@ function linkWa(t: string) {
 const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`;
 
 export default function Painel({
-  data, hoje, capacidade, aberto, codigo, reservas,
+  data, hoje, capacidade, aberto, codigo, reservas, aba,
 }: {
   data: string; hoje: string; capacidade: number; aberto: boolean;
-  codigo: string | null; reservas: Reserva[];
+  codigo: string | null; reservas: Reserva[]; aba: string;
 }) {
   const router = useRouter();
   const [busca, setBusca] = useState("");
@@ -105,8 +107,11 @@ export default function Painel({
   const irPara = (d: string) => d && router.push(`/gestao?data=${d}`);
   const mudar = (id: string, status: Status) => chamar(`/api/gestao/reservas/${id}`, "PATCH", { status });
 
+  if (aba !== "reservas") return <ComandasGestao aba={aba as "comandas" | "mesas" | "bebidas"} />;
+
   return (
     <main className="g-main">
+      <AbasGestao aba="reservas" />
       <section className="g-data g-nao-imprimir">
         <div className="g-data-nav">
           <button className="g-btn g-btn-claro" onClick={() => irPara(somarDia(data, -1))} aria-label="Dia anterior">‹</button>
@@ -222,3 +227,4 @@ export default function Painel({
     </main>
   );
 }
+

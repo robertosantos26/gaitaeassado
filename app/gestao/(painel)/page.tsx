@@ -13,12 +13,13 @@ function Aviso({ texto }: { texto: string }) {
   );
 }
 
-export default async function Page({ searchParams }: { searchParams: { data?: string } }) {
+export default async function Page({ searchParams }: { searchParams: { data?: string; aba?: string } }) {
   // O layout também checa, mas layout e página rodam ao mesmo tempo: a página se protege sozinha.
   if (!logado()) redirect("/gestao/login");
 
   const hoje = hojeSP();
   const data = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.data ?? "") ? (searchParams.data as string) : hoje;
+  const aba = ["comandas", "mesas", "bebidas"].includes(searchParams.aba ?? "") ? searchParams.aba! : "reservas";
 
   let cfg, res;
   try {
@@ -42,6 +43,8 @@ export default async function Page({ searchParams }: { searchParams: { data?: st
       aberto={cfg.data?.reservas_abertas ?? true}
       codigo={cfg.data?.codigo_garcom ?? null}
       reservas={(res.data ?? []) as Reserva[]}
+      aba={aba}
     />
   );
 }
+

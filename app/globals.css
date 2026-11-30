@@ -87,6 +87,7 @@ a { color: inherit; }
 @keyframes aparece-cheio { to { opacity: 1; } }
 .hero-foto { position: relative; min-height: 420px; overflow: hidden; }
 .hero-foto img { object-fit: cover; object-position: 50% 30%; animation: zoom-lento 2.6s var(--suave) both; }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 @keyframes zoom-lento { from { transform: scale(1.14); } to { transform: scale(1); } }
 .hero-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--carvao) 0%, transparent 30%); }
 @media (max-width: 900px) {
@@ -125,11 +126,10 @@ a { color: inherit; }
 .musica-foto { position: relative; margin: 0; overflow: hidden; background: var(--carvao-2); border: 1px solid rgba(239,221,181,.14); }
 .musica-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
 .musica-foto:hover img { transform: scale(1.035); }
-.musica-foto-banda { aspect-ratio: 1.22; }
-.musica-foto-banda img { object-position: center 42%; }
-.musica-foto-musicos { aspect-ratio: .78; }
+.musica-foto-banda { aspect-ratio: 589 / 611; }
+.musica-foto-banda img { object-position: center; }
+.musica-foto-musicos { aspect-ratio: 673 / 1024; }
 .musica-foto-musicos img { object-position: center 42%; }
-.musica-foto figcaption { position: absolute; inset: auto 0 0; padding: 2rem 1rem .8rem; background: linear-gradient(transparent,rgba(20,16,13,.86)); color: #fff; font: 600 .85rem var(--f-titulo); }
 @media (max-width: 760px) { .musica { grid-template-columns: 1fr; } }
 
 /* Três linhas: cada uma desliza ao passar o mouse */

@@ -21,8 +21,10 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-foto">
-            <Image src="/images/gaucho-costela.webp" alt="Assador gaúcho cuidando de costelas no fogo de chão"
-              fill priority sizes="(max-width: 900px) 100vw, 45vw" />
+            <video className="hero-video" autoPlay muted loop playsInline preload="metadata"
+              poster="/images/gaucho-costela.webp" aria-label="Experiência gaúcha no Gaita e Assado">
+              <source src="/videos/gaita-assado-experiencia.mp4" type="video/mp4" />
+            </video>
           </div>
         </section>
 
@@ -72,12 +74,10 @@ export default function Home() {
           </Reveal>
           <div className="musica-galeria">
             <figure className="musica-foto musica-foto-banda">
-              <Image src="/images/musica-gaucha-ao-vivo.png" alt="Músicos gaúchos tocando violão, bumbo e gaita ao vivo no restaurante" width={900} height={900} sizes="(max-width: 760px) 100vw, 58vw" />
-              <figcaption>O som da tradição acompanha o almoço.</figcaption>
+              <Image src="/images/musica-gaucha-ao-vivo.png" alt="Músicos gaúchos tocando violão, bumbo e gaita ao vivo no restaurante" width={589} height={611} sizes="(max-width: 760px) 100vw, 58vw" />
             </figure>
             <figure className="musica-foto musica-foto-musicos">
-              <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={900} height={1200} sizes="(max-width: 760px) 100vw, 34vw" />
-              <figcaption>Gaita, violão e identidade gaúcha.</figcaption>
+              <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={673} height={1024} sizes="(max-width: 760px) 100vw, 34vw" />
             </figure>
           </div>
         </section>

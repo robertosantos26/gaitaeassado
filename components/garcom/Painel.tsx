@@ -7,7 +7,7 @@ import ComandasPainel from "@/components/garcom/ComandasPainel";
 import ComandaPainel from "@/components/garcom/ComandaPainel";
 
 type Reserva = { id: string; codigo: string; nome: string; telefone: string; adultos: number; criancas: number; idades_criancas: number[]; observacoes: string | null; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
-type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string }; itens: { id: string; nome_produto: string; preco_unit_centavos: number; preco_adicionais_centavos: number; adicionais: { nome: string; preco_centavos: number; quantidade: number }[]; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number; adicionais: { id: string; nome: string; preco_centavos: number; max_por_bebida: number }[] }[] };
+type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string }; itens: { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number }[] };
 const rotulo = { confirmada: "Aguardando", compareceu: "Chegou", cancelada: "Cancelada", nao_compareceu: "Não veio" };
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const fone = (t: string) => t.length === 11 ? `(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}` : t;

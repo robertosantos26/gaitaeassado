@@ -53,9 +53,9 @@ Ao tocar numa mesa é possível retomar qualquer comanda aberta ou abrir outra p
 
 O garçom abre uma comanda por grupo, escolhe a mesa e informa adultos e crianças. A comanda recebe
 um número único, mesmo quando já há outras contas na mesa. Bebidas são pesquisáveis por nome e
-categoria; cada produto pode ter adicionais opcionais com preço e limite por bebida configurados
-pela gestão. O pedido fica em rascunho até o garçom revisar e confirmar. Preço, nome e adicionais
-são copiados para cada lançamento, então mudanças futuras no cardápio não alteram comandas abertas. O caixa
+categoria. Ao tocar numa bebida, o garçom escolhe a quantidade e confirma o lançamento. O pedido
+fica em rascunho até a revisão final. Preço e nome são copiados para cada lançamento, então mudanças
+futuras no cardápio não alteram comandas abertas. O caixa
 consulta pelo número ou mesa, pode cancelar um lançamento com motivo registrado e confirma o
 pagamento. Nesta primeira versão, o número da comanda é digitado/buscado no caixa; QR individual
 fica como próxima etapa quando o formato da impressão/recibo estiver definido.

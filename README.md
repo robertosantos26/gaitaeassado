@@ -43,7 +43,7 @@ em 12 horas e deixa de valer quando muda o dia. Nenhuma alteração no banco é 
 
 ## Fase 4: Comandas (`/garcom` e `/gestao/comandas`)
 
-Para ativar, execute `supabase/comandas.sql` uma vez no SQL Editor do Supabase. O script cria
+Para ativar, execute `supabase/comandas.sql` no SQL Editor do Supabase. O script cria ou atualiza
 20 mesas iniciais e o catálogo de bebidas; os preços começam em R$ 0,00 para serem preenchidos
 em **Gestão → Comandas e caixa → Bebidas e preços** antes de liberar os itens aos garçons.
 
@@ -53,8 +53,9 @@ Ao tocar numa mesa é possível retomar qualquer comanda aberta ou abrir outra p
 
 O garçom abre uma comanda por grupo, escolhe a mesa e informa adultos e crianças. A comanda recebe
 um número único, mesmo quando já há outras contas na mesa. Bebidas são pesquisáveis por nome e
-categoria. O pedido fica em rascunho até o garçom revisar e confirmar. Preço e nome são copiados
-para cada lançamento, então mudanças futuras no cardápio não alteram comandas abertas. O caixa
+categoria; cada produto pode ter adicionais opcionais com preço e limite por bebida configurados
+pela gestão. O pedido fica em rascunho até o garçom revisar e confirmar. Preço, nome e adicionais
+são copiados para cada lançamento, então mudanças futuras no cardápio não alteram comandas abertas. O caixa
 consulta pelo número ou mesa, pode cancelar um lançamento com motivo registrado e confirma o
 pagamento. Nesta primeira versão, o número da comanda é digitado/buscado no caixa; QR individual
 fica como próxima etapa quando o formato da impressão/recibo estiver definido.

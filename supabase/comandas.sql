@@ -32,6 +32,18 @@ insert into public.produtos_bebidas (nome, categoria, ordem) values
   ('Caipirinha de cachaça', 'Drinks', 230)
 on conflict (nome) do nothing;
 
+create table if not exists public.produto_adicionais (
+  id uuid primary key default gen_random_uuid(),
+  produto_id uuid not null references public.produtos_bebidas(id),
+  nome text not null,
+  preco_centavos integer not null default 0 check (preco_centavos >= 0),
+  max_por_bebida smallint not null default 3 check (max_por_bebida between 1 and 10),
+  ativo boolean not null default true,
+  ordem integer not null default 0,
+  criado_em timestamptz not null default now(),
+  unique (produto_id, nome)
+);
+
 create table if not exists public.comandas (
   id uuid primary key default gen_random_uuid(),
   numero bigint not null unique default nextval('public.comandas_numero_seq'),
@@ -56,6 +68,8 @@ create table if not exists public.comanda_itens (
   produto_id uuid not null references public.produtos_bebidas(id),
   nome_produto text not null,
   preco_unit_centavos integer not null check (preco_unit_centavos > 0),
+  adicionais jsonb not null default '[]'::jsonb,
+  preco_adicionais_centavos integer not null default 0 check (preco_adicionais_centavos >= 0),
   quantidade smallint not null check (quantidade between 1 and 50),
   status text not null default 'ativo' check (status in ('ativo', 'cancelado')),
   cancelado_em timestamptz,
@@ -63,16 +77,21 @@ create table if not exists public.comanda_itens (
   criado_em timestamptz not null default now()
 );
 
+alter table public.comanda_itens add column if not exists adicionais jsonb not null default '[]'::jsonb;
+alter table public.comanda_itens add column if not exists preco_adicionais_centavos integer not null default 0 check (preco_adicionais_centavos >= 0);
+
 create index if not exists comandas_status_mesa_idx on public.comandas(status, mesa_numero, criada_em desc);
+create index if not exists produto_adicionais_produto_idx on public.produto_adicionais(produto_id, ativo, ordem);
 create index if not exists comanda_itens_comanda_idx on public.comanda_itens(lote_id, status);
 
 alter table public.mesas enable row level security;
 alter table public.produtos_bebidas enable row level security;
+alter table public.produto_adicionais enable row level security;
 alter table public.comandas enable row level security;
 alter table public.comanda_lotes enable row level security;
 alter table public.comanda_itens enable row level security;
-revoke all on public.mesas, public.produtos_bebidas, public.comandas, public.comanda_lotes, public.comanda_itens from anon, authenticated;
-grant all on public.mesas, public.produtos_bebidas, public.comandas, public.comanda_lotes, public.comanda_itens to service_role;
+revoke all on public.mesas, public.produtos_bebidas, public.produto_adicionais, public.comandas, public.comanda_lotes, public.comanda_itens from anon, authenticated;
+grant all on public.mesas, public.produtos_bebidas, public.produto_adicionais, public.comandas, public.comanda_lotes, public.comanda_itens to service_role;
 grant usage, select on sequence public.comandas_numero_seq to service_role;
 
 create or replace function public.abrir_comanda(p_mesa smallint, p_adultos smallint, p_criancas smallint)
@@ -93,7 +112,8 @@ $$;
 
 create or replace function public.adicionar_itens_comanda(p_comanda uuid, p_lote uuid, p_itens jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare linha jsonb; produto public.produtos_bebidas; quantidade integer; lote_existente public.comanda_lotes;
+declare linha jsonb; opcao jsonb; produto public.produtos_bebidas; adicional public.produto_adicionais;
+  quantidade integer; quantidade_adicional integer; total_adicionais integer; snapshot_adicionais jsonb; lote_existente public.comanda_lotes;
 begin
   if p_itens is null or jsonb_typeof(p_itens) <> 'array' then
     raise exception 'Carrinho inválido.' using errcode = '22023';
@@ -115,8 +135,27 @@ begin
     if quantidade < 1 or quantidade > 50 then raise exception 'Quantidade inválida.' using errcode = '22023'; end if;
     select * into produto from public.produtos_bebidas where id = (linha->>'produto_id')::uuid and ativo for share;
     if not found or produto.preco_centavos < 1 then raise exception 'Produto indisponível ou sem preço.' using errcode = '22023'; end if;
-    insert into public.comanda_itens (lote_id, produto_id, nome_produto, preco_unit_centavos, quantidade)
-    values (p_lote, produto.id, produto.nome, produto.preco_centavos, quantidade);
+    if linha->'adicionais' is not null and jsonb_typeof(linha->'adicionais') <> 'array' then
+      raise exception 'Adicionais inválidos.' using errcode = '22023';
+    end if;
+    if jsonb_array_length(coalesce(linha->'adicionais', '[]'::jsonb)) > 20 then
+      raise exception 'Adicionais inválidos.' using errcode = '22023';
+    end if;
+    total_adicionais := 0; snapshot_adicionais := '[]'::jsonb;
+    for opcao in select value from jsonb_array_elements(coalesce(linha->'adicionais', '[]'::jsonb)) loop
+      quantidade_adicional := (opcao->>'quantidade')::integer;
+      select * into adicional from public.produto_adicionais
+        where id = (opcao->>'adicional_id')::uuid and produto_id = produto.id and ativo for share;
+      if not found or quantidade_adicional < 1 or quantidade_adicional > adicional.max_por_bebida then
+        raise exception 'Adicional indisponível ou quantidade acima do limite.' using errcode = '22023';
+      end if;
+      total_adicionais := total_adicionais + adicional.preco_centavos * quantidade_adicional;
+      snapshot_adicionais := snapshot_adicionais || jsonb_build_array(jsonb_build_object(
+        'nome', adicional.nome, 'preco_centavos', adicional.preco_centavos, 'quantidade', quantidade_adicional));
+    end loop;
+    insert into public.comanda_itens (lote_id, produto_id, nome_produto, preco_unit_centavos,
+      adicionais, preco_adicionais_centavos, quantidade)
+    values (p_lote, produto.id, produto.nome, produto.preco_centavos, snapshot_adicionais, total_adicionais, quantidade);
   end loop;
   return jsonb_build_object('ok', true, 'repetido', false);
 end;

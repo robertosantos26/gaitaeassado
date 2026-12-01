@@ -19,7 +19,8 @@ export default async function Page({ searchParams }: { searchParams: { data?: st
 
   const hoje = hojeSP();
   const data = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.data ?? "") ? (searchParams.data as string) : hoje;
-  const aba = ["comandas", "mesas", "bebidas"].includes(searchParams.aba ?? "") ? searchParams.aba! : "reservas";
+  const abas = ["reservas", "comandas", "mesas", "bebidas", "montagem"];
+  const aba = abas.includes(searchParams.aba ?? "") ? searchParams.aba! : "visao";
 
   let cfg, res;
   try {

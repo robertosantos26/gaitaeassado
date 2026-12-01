@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat, Source_Sans_3, Young_Serif, Playfair_Display } from "next/font/google";
+import { Montserrat, Source_Sans_3, Archivo_Black, Young_Serif } from "next/font/google";
 import "./globals.css";
 
 const titulo = Montserrat({
@@ -8,17 +8,16 @@ const titulo = Montserrat({
   variable: "--f-titulo",
   display: "swap",
 });
-// Títulos: Young Serif (serifada de traço quente). O "&" usa Playfair Display itálico.
-const display = Young_Serif({
+// Títulos em Archivo Black; o "&" usa Young Serif em posição reta.
+const display = Archivo_Black({
   subsets: ["latin"],
   weight: "400",
   variable: "--f-display",
   display: "swap",
 });
-const ampersand = Playfair_Display({
+const ampersand = Young_Serif({
   subsets: ["latin"],
-  style: ["italic"],
-  weight: ["700"],
+  weight: "400",
   variable: "--f-e",
   display: "swap",
 });

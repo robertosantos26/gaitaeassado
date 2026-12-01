@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Faixa = { src: string; poster: string; legenda: string };
 
@@ -9,6 +9,25 @@ type Faixa = { src: string; poster: string; legenda: string };
 export default function HeroVideo({ faixas }: { faixas: Faixa[] }) {
   const [ativo, setAtivo] = useState(0);
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  useEffect(() => {
+    const video = refs.current[ativo];
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("webkit-playsinline", "");
+    const tentarIniciar = () => {
+      if (document.visibilityState === "visible") void video.play().catch(() => undefined);
+    };
+    video.addEventListener("canplay", tentarIniciar);
+    document.addEventListener("visibilitychange", tentarIniciar);
+    tentarIniciar();
+    return () => {
+      video.removeEventListener("canplay", tentarIniciar);
+      document.removeEventListener("visibilitychange", tentarIniciar);
+    };
+  }, [ativo]);
 
   function proximo(i: number) {
     const n = (i + 1) % faixas.length;
@@ -32,6 +51,7 @@ export default function HeroVideo({ faixas }: { faixas: Faixa[] }) {
           autoPlay={i === 0}
           muted
           playsInline
+          controls={false}
           preload={i === 0 ? "auto" : "metadata"}
           poster={f.poster}
           aria-label={f.legenda}
@@ -44,3 +64,4 @@ export default function HeroVideo({ faixas }: { faixas: Faixa[] }) {
     </>
   );
 }
+

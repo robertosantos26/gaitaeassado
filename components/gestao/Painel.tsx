@@ -104,14 +104,15 @@ export default function Painel({
     }
   }
 
-  const irPara = (d: string) => d && router.push(`/gestao?data=${d}`);
+  const irPara = (d: string) => d && router.push(`/gestao?data=${d}${aba === "reservas" ? "&aba=reservas" : ""}`);
   const mudar = (id: string, status: Status) => chamar(`/api/gestao/reservas/${id}`, "PATCH", { status });
 
-  if (aba !== "reservas") return <ComandasGestao aba={aba as "comandas" | "mesas" | "bebidas"} />;
+  if (["comandas", "mesas", "bebidas", "montagem"].includes(aba))
+    return <ComandasGestao aba={aba as "comandas" | "mesas" | "bebidas" | "montagem"} reservas={reservas} data={data} />;
 
   return (
     <main className="g-main">
-      <AbasGestao aba="reservas" />
+      <AbasGestao aba={aba} data={data} />
       <section className="g-data g-nao-imprimir">
         <div className="g-data-nav">
           <button className="g-btn g-btn-claro" onClick={() => irPara(somarDia(data, -1))} aria-label="Dia anterior">‹</button>
@@ -119,10 +120,11 @@ export default function Painel({
           <button className="g-btn g-btn-claro" onClick={() => irPara(somarDia(data, 1))} aria-label="Próximo dia">›</button>
           {data !== hoje && <button className="g-btn g-btn-claro" onClick={() => irPara(hoje)}>Hoje</button>}
         </div>
-        <h1>{dataLonga(data)}</h1>
+        <h1>{aba === "reservas" ? "Reservas · " : "Resumo · "}{dataLonga(data)}</h1>
       </section>
       <h1 className="g-so-impressao">Reservas, {dataLonga(data)}</h1>
 
+      {aba === "visao" && <>
       <section className="g-kpis" aria-label="Resumo do dia">
         <div className="g-kpi"><span>Reservas</span><strong>{r.qtd}</strong></div>
         <div className="g-kpi">
@@ -165,9 +167,11 @@ export default function Painel({
           </button>
         </div>
       </section>
+      </>}
 
       {erro && <p className="g-erro" role="alert">{erro}</p>}
 
+      {aba === "reservas" && <>
       <section className="g-lista">
         <div className="g-lista-topo g-nao-imprimir">
           <h2>Reservas do dia</h2>
@@ -224,6 +228,7 @@ export default function Painel({
           </article>
         ))}
       </section>
+      </>}
     </main>
   );
 }

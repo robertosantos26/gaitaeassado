@@ -10,7 +10,7 @@ export async function GET() {
   const [comandas, produtos, mesas] = await Promise.all([
     db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,paga_em").order("criada_em", { ascending: false }).limit(150),
     db.from("produtos_bebidas").select("id,nome,categoria,preco_centavos,ativo,ordem").order("ordem").order("nome"),
-    db.from("mesas").select("numero,nome,ativa").order("numero"),
+    db.from("mesas").select("*").order("numero"),
   ]);
   if (comandas.error || produtos.error || mesas.error) return NextResponse.json({ erro: "Não foi possível carregar comandas, mesas e cardápio." }, { status: 500 });
   const ids = (comandas.data ?? []).map((x) => x.id);
@@ -25,7 +25,7 @@ export async function GET() {
     const id = comandaLotes.get(item.lote_id);
     if (id) (itensPorComanda[id] ??= []).push(item);
   }
-  return NextResponse.json({ comandas: (comandas.data ?? []).map((x) => ({ ...x, itens: itensPorComanda[x.id] ?? [] })), produtos: produtos.data ?? [], mesas: mesas.data ?? [] });
+  return NextResponse.json({ comandas: (comandas.data ?? []).map((x) => ({ ...x, itens: itensPorComanda[x.id] ?? [] })), produtos: produtos.data ?? [], mesas: (mesas.data ?? []).map((m) => ({ ...m, lugares: m.lugares ?? 4 })) });
 }
 
 export async function POST(req: NextRequest) {
@@ -66,13 +66,14 @@ export async function PATCH(req: NextRequest) {
     const numero = Number(b.numero);
     const nome = String(b.nome ?? "").trim().slice(0, 40);
     const ativa = Boolean(b.ativa);
-    if (!Number.isInteger(numero) || numero < 1 || nome.length < 2) return NextResponse.json({ erro: "Confira o número e o nome da mesa." }, { status: 400 });
+    const lugares = Number(b.lugares ?? 4);
+    if (!Number.isInteger(numero) || numero < 1 || nome.length < 2 || !Number.isInteger(lugares) || lugares < 1 || lugares > 30) return NextResponse.json({ erro: "Confira o número, nome e capacidade da mesa (1 a 30 lugares)." }, { status: 400 });
     if (!ativa) {
       const { count, error: consultaErro } = await db.from("comandas").select("id", { count: "exact", head: true }).eq("mesa_numero", numero).eq("status", "aberta");
       if (consultaErro || (count ?? 0) > 0) return NextResponse.json({ erro: "Finalize as comandas abertas dessa mesa antes de desativá-la." }, { status: 409 });
     }
-    const { error } = await db.from("mesas").update({ nome, ativa }).eq("numero", numero);
-    if (error) return NextResponse.json({ erro: "Não foi possível salvar a mesa." }, { status: 500 });
+    const { error } = await db.from("mesas").update({ nome, ativa, lugares }).eq("numero", numero);
+    if (error) return NextResponse.json({ erro: error.message.includes("lugares") ? "Para definir capacidade, execute o arquivo supabase/mesas_capacidade.sql no SQL Editor do Supabase." : "Não foi possível salvar a mesa." }, { status: 500 });
     return NextResponse.json({ ok: true });
   }
   if (b.acao === "pagar") {

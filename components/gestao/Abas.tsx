@@ -1,13 +1,18 @@
 const abas = [
-  { id: "reservas", nome: "Gestão", href: "/gestao" },
-  { id: "comandas", nome: "Comandas e caixa", href: "/gestao?aba=comandas" },
-  { id: "mesas", nome: "Mesas", href: "/gestao?aba=mesas" },
-  { id: "bebidas", nome: "Bebidas", href: "/gestao?aba=bebidas" },
+  { id: "visao", nome: "Gestão" },
+  { id: "reservas", nome: "Reservas do dia" },
+  { id: "comandas", nome: "Comandas e caixa" },
+  { id: "mesas", nome: "Mesas" },
+  { id: "bebidas", nome: "Bebidas" },
+  { id: "montagem", nome: "Montagem de mesas" },
 ] as const;
 
-export default function AbasGestao({ aba }: { aba: string }) {
+export default function AbasGestao({ aba, data }: { aba: string; data: string }) {
   return <nav className="g-abas-navegacao g-nao-imprimir" aria-label="Seções da gestão">
-    {abas.map((item) => <a key={item.id} href={item.href} className={aba === item.id ? "ativa" : ""} aria-current={aba === item.id ? "page" : undefined}>{item.nome}</a>)}
+    {abas.map((item) => {
+      const href = item.id === "visao" ? `/gestao?data=${data}` : `/gestao?aba=${item.id}&data=${data}`;
+      return <a key={item.id} href={href} className={aba === item.id ? "ativa" : ""} aria-current={aba === item.id ? "page" : undefined}>{item.nome}</a>;
+    })}
   </nav>;
 }
 

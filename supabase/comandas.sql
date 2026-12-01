@@ -4,8 +4,17 @@ create sequence if not exists public.comandas_numero_seq start 1001;
 create table if not exists public.mesas (
   numero smallint primary key check (numero > 0),
   nome text not null,
-  ativa boolean not null default true
+  ativa boolean not null default true,
+  lugares smallint not null default 4
 );
+
+alter table public.mesas add column if not exists lugares smallint not null default 4;
+
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'mesas_lugares_check' and conrelid = 'public.mesas'::regclass) then
+    alter table public.mesas add constraint mesas_lugares_check check (lugares between 1 and 30);
+  end if;
+end $$;
 
 insert into public.mesas (numero, nome)
 select n, 'Mesa ' || n from generate_series(1, 20) as n

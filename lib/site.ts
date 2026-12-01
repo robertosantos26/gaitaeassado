@@ -5,6 +5,8 @@ export const site = {
   subchamada:
     "Rodízio assado na brasa, corte à mesa e música tradicional gaúcha ao vivo. Sábados, domingos e feriados, a partir das 11h.",
   endereco: "Roteiro Caminhos de Pedra, 980 – São Pedro, Bento Gonçalves – RS, 95714-000",
+  enderecoLinha1: "Roteiro Caminhos de Pedra, 980",
+  enderecoLinha2: "São Pedro, Bento Gonçalves – RS, 95714-000",
   telefone: "+55 54 99972-2178",
   telefoneLink: "+5554999722178",
   horarios: [{ dia: "Sábados, domingos e feriados", horas: "A partir das 11h" }],

@@ -14,7 +14,13 @@ export default function Home() {
       <main id="inicio">
         <section className="hero">
           <div className="hero-texto">
-            <h1 className="mask"><span>Uma experiência gaúcha <br className="br-lg" />de fogo de chão<br /><span className="e-logo" role="img" aria-label="e"><Image src="/images/logo-ampersand.png" alt="" width={108} height={128} /></span> Música ao vivo</span></h1>
+            <h1 className="mask"><span className="hero-titulo-conteudo">
+              <span className="hero-titulo-primeira">Uma experiência gaúcha,</span>
+              <span className="hero-titulo-duplo">
+                <span className="hero-titulo-frases"><span>Fogo de chão</span><span><span className="sr-only">e </span>Música ao vivo</span></span>
+                <span className="hero-titulo-simbolo" aria-hidden="true"><Image src="/images/logo-ampersand.png" alt="" width={108} height={145} /></span>
+              </span>
+            </span></h1>
             <p className="hero-sub">{site.subchamada}</p>
             <div className="hero-acoes">
               <ReservarButton className="btn btn-brasa">Faça sua reserva</ReservarButton>

@@ -164,7 +164,13 @@ a { color: inherit; }
 @media (max-width: 560px) { .passos ol { grid-template-columns: 1fr; } }
 
 /* Visite */
-.visite { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem); background: var(--carvao-2); }
+.visite { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; min-height: clamp(560px, 58vw, 760px); padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4.5rem); background: var(--carvao-2); }
+.visite-parallax { z-index: -2; }
+.visite-parallax .px-in { inset: -10% 0; }
+.visite-parallax .px-in img { object-fit: cover; object-position: center 42%; filter: brightness(.72) saturate(.82); }
+.visite::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(20,16,13,.42), rgba(20,16,13,.23)), linear-gradient(0deg, rgba(20,16,13,.22), transparent 42%); }
+.visite > :not(.visite-parallax) { position: relative; z-index: 1; }
+.visite-info { padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid rgba(239,221,181,.22); border-radius: 18px; background: rgba(20,16,13,.78); box-shadow: 0 24px 70px rgba(0,0,0,.28); backdrop-filter: blur(7px); }
 .visite-cab { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .visite-cab img { border-radius: 50%; flex: none; }
 .visite h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--creme); }
@@ -176,10 +182,10 @@ a { color: inherit; }
 .visite-dados a { text-decoration: none; }
 .visite-dados a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--brasa); text-underline-offset: .2em; }
 .visite-links { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
-.visite-mapa { align-self: stretch; min-height: 280px; background: var(--carvao); }
+.visite-mapa { align-self: stretch; min-height: 280px; overflow: hidden; border: 1px solid rgba(239,221,181,.22); border-radius: 18px; background: var(--carvao); box-shadow: 0 24px 70px rgba(0,0,0,.3); }
 .visite-mapa iframe { width: 100%; height: 100%; min-height: 280px; border: 0; display: block; filter: grayscale(.3); }
 @media (max-width: 800px) {
-  .visite { grid-template-columns: 1fr; }
+  .visite { grid-template-columns: 1fr; min-height: 0; }
   .visite-mapa, .visite-mapa iframe { min-height: 200px; height: 200px; }
   .visite-dados > div { grid-template-columns: 5rem 1fr; padding: .65rem 0; }
 }

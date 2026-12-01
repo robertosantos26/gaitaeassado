@@ -140,6 +140,9 @@ export default function Home() {
         </section>
 
         <section className="visite" id="visite">
+        <Parallax className="visite-parallax" speed={0.08}>
+          <Image src="/images/restaurante-noite.webp" alt="" fill sizes="100vw" />
+        </Parallax>
           <Reveal className="visite-info">
             <div className="visite-cab">
               <Image src="/images/logo.jpg" alt={`Logo ${site.nome}`} width={56} height={56} />

@@ -18,8 +18,7 @@ export default function Cabecalho() {
   return (
     <header className={`topo ${rolou ? "topo-solido" : ""}`}>
       <a href="#inicio" className="marca" aria-label={site.nome}>
-        <Image src="/images/logo.jpg" alt="" width={44} height={44} priority />
-        <span>{site.nome}</span>
+        <Image src="/images/logo-horizontal.webp" alt={site.nome} width={774} height={470} priority />
       </a>
       <nav aria-label="Seções">
         <a href="#historia">A casa</a>

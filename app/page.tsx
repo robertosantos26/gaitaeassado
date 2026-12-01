@@ -153,7 +153,7 @@ export default function Home() {
             </div>
             <dl className="visite-dados">
               <div>
-                <dt>Endereço</dt>
+                <dt>Onde estamos</dt>
                 <dd>
                   <a href={site.mapa} target="_blank" rel="noreferrer">{site.enderecoLinha1}<br />{site.enderecoLinha2}</a>
                 </dd>
@@ -163,7 +163,7 @@ export default function Home() {
                 <dd>{site.horarios.map((h) => (<span key={h.dia}>{h.dia}<br />{h.horas}</span>))}</dd>
               </div>
               <div>
-                <dt>Contato</dt>
+                <dt>Fale conosco</dt>
                 <dd className="visite-links">
                   <a href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
                   <a href={`https://wa.me/${site.telefoneLink.replace("+", "")}`} target="_blank" rel="noreferrer">WhatsApp</a>

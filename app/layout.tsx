@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
-import { Montserrat, Source_Sans_3, Archivo_Black, Young_Serif } from "next/font/google";
+import { Montserrat, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
 const titulo = Montserrat({
   subsets: ["latin"],
   weight: ["600", "800"],
   variable: "--f-titulo",
-  display: "swap",
-});
-// Títulos em Archivo Black; o "&" usa Young Serif em posição reta.
-const display = Archivo_Black({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--f-display",
-  display: "swap",
-});
-const ampersand = Young_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--f-e",
   display: "swap",
 });
 const texto = Source_Sans_3({
@@ -42,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable} ${display.variable} ${ampersand.variable}`}>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
       <body>{children}</body>
     </html>
   );

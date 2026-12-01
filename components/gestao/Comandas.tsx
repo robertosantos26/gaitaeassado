@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AbasGestao from "@/components/gestao/Abas";
 
 type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
-type Mesa = { numero: number; nome: string; ativa: boolean; lugares: number };
+type Mesa = { numero: number; nome: string; ativa: boolean };
 type ReservaMesa = { id: string; codigo: string; nome: string; adultos: number; criancas: number; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
 type Item = { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; motivo_cancelamento: string | null };
 type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: "aberta" | "paga" | "cancelada"; criada_em: string; paga_em: string | null; itens: Item[] };
@@ -30,33 +30,32 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     if (res.status === 401) { router.replace("/gestao/login"); return; }
     const data = await res.json();
     if (!res.ok) { setErro(data.erro || "Não foi possível carregar as comandas."); return; }
-    setComandas(data.comandas); setProdutos(data.produtos); setMesas(data.mesas.map((m: Mesa) => ({ ...m, lugares: Number(m.lugares) || 4 })));
+    setComandas(data.comandas); setProdutos(data.produtos); setMesas(data.mesas);
     setPrecos(Object.fromEntries(data.produtos.map((p: Produto) => [p.id, p.preco_centavos ? (p.preco_centavos / 100).toFixed(2).replace(".", ",") : ""])));
   }
   useEffect(() => { carregar().catch(() => setErro("Sem conexão com o sistema.")); }, [reservas]);
 
   const visiveis = useMemo(() => comandas.filter((c) => c.status === filtro && (!busca || String(c.numero).includes(busca.replace(/\D/g, "")) || String(c.mesa_numero).includes(busca.replace(/\D/g, "")))).slice(0, 80), [comandas, filtro, busca]);
   const plano = useMemo(() => {
-    const mesasAtivas = mesas.filter((m) => m.ativa).map((m) => ({ ...m, ocupacao: 0, grupos: [] as { id: string; nome: string; codigo: string; pessoas: number }[] })).sort((a, b) => a.lugares - b.lugares || a.numero - b.numero);
     const grupos = reservas.filter((r) => r.status === "confirmada" || r.status === "compareceu")
-      .map((r) => ({ id: r.id, nome: r.nome, codigo: r.codigo, pessoas: r.adultos + r.criancas }))
-      .filter((r) => r.pessoas > 0).sort((a, b) => b.pessoas - a.pessoas || a.nome.localeCompare(b.nome, "pt-BR"));
-    const semMesa: typeof grupos = [];
-    for (const grupo of grupos) {
-      const mesa = mesasAtivas.filter((m) => m.lugares - m.ocupacao >= grupo.pessoas)
-        .sort((a, b) => (a.lugares - a.ocupacao - grupo.pessoas) - (b.lugares - b.ocupacao - grupo.pessoas) || a.numero - b.numero)[0];
-      if (!mesa) { semMesa.push(grupo); continue; }
-      mesa.grupos.push(grupo); mesa.ocupacao += grupo.pessoas;
-    }
-    const capacidade = mesasAtivas.reduce((s, m) => s + m.lugares, 0);
-    const alocadas = mesasAtivas.reduce((s, m) => s + m.grupos.reduce((t, g) => t + g.pessoas, 0), 0);
-    const capacidadeUsada = mesasAtivas.filter((m) => m.grupos.length > 0).reduce((s, m) => s + m.lugares, 0);
-    const porCapacidade = Array.from(new Set(mesasAtivas.map((m) => m.lugares))).sort((a, b) => a - b).map((lugares) => {
-      const tipo = mesasAtivas.filter((m) => m.lugares === lugares);
-      return { lugares, total: tipo.length, usadas: tipo.filter((m) => m.grupos.length > 0).length };
-    });
-    return { mesasAtivas, grupos, semMesa, capacidade, alocadas, capacidadeUsada, porCapacidade, pessoas: grupos.reduce((s, g) => s + g.pessoas, 0) };
-  }, [mesas, reservas]);
+      .map((r) => ({ id: r.id, nome: r.nome, codigo: r.codigo, adultos: r.adultos, criancas: r.criancas, pessoas: r.adultos + r.criancas }))
+      .filter((r) => r.pessoas > 0);
+    const porTamanho = Array.from(grupos.reduce((mapa, reserva) => {
+      const atual = mapa.get(reserva.pessoas) ?? { pessoas: reserva.pessoas, reservas: 0, adultos: 0, criancas: 0 };
+      atual.reservas += 1;
+      atual.adultos += reserva.adultos;
+      atual.criancas += reserva.criancas;
+      mapa.set(reserva.pessoas, atual);
+      return mapa;
+    }, new Map<number, { pessoas: number; reservas: number; adultos: number; criancas: number }>()).values()).sort((a, b) => a.pessoas - b.pessoas);
+    return {
+      grupos,
+      porTamanho,
+      pessoas: grupos.reduce((s, g) => s + g.pessoas, 0),
+      adultos: grupos.reduce((s, g) => s + g.adultos, 0),
+      criancas: grupos.reduce((s, g) => s + g.criancas, 0),
+    };
+  }, [reservas]);
   function total(c: Comanda) { return c.itens.filter((i) => i.status === "ativo").reduce((s, i) => s + i.preco_unit_centavos * i.quantidade, 0); }
 
   async function acao(body: object, chave: string, confirmacao?: string) {
@@ -105,7 +104,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     void acao({ acao: "cancelar_item", item_id: item.id, motivo }, `item-${item.id}`, `Cancelar este lançamento? A alteração ficará registrada.`);
   }
 
-  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas", "Consulte as contas, confira os lançamentos e encerre o pagamento no caixa."], mesas: ["SALÃO", "Mesas", "Cadastre as mesas, indique quantos lugares têm e defina quais estão disponíveis."], bebidas: ["CARDÁPIO", "Bebidas", "Cadastre bebidas e defina os preços disponíveis aos garçons."], montagem: ["PLANEJAMENTO DO SALÃO", "Montagem de mesas", "Distribuição das reservas confirmadas nas mesas ativas, mantendo cada grupo junto."] } as const;
+  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas", "Consulte as contas, confira os lançamentos e encerre o pagamento no caixa."], mesas: ["SALÃO", "Mesas", "Cadastre as mesas e defina quais estão disponíveis."], bebidas: ["CARDÁPIO", "Bebidas", "Cadastre bebidas e defina os preços disponíveis aos garçons."], montagem: ["RESERVAS DO DIA", "Tamanho dos grupos", "Veja quantas reservas há por tamanho de grupo para organizar as mesas do seu jeito."] } as const;
 
   return <main className={`g-main g-caixa-comandas ${aba === "montagem" ? "g-main-montagem" : ""}`}>
     <AbasGestao aba={aba} data={data} />
@@ -124,28 +123,22 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     {aba === "mesas" && <>
     <section className="g-cardapio-gestao" id="mesas"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">SALÃO</span><h2>Mesas</h2><p>Ative somente as mesas disponíveis para abrir comandas.</p></div></div>
       <form className="g-nova-mesa" onSubmit={criarMesa}><label>Adicionar mesa<input type="number" min={1} max={500} required placeholder="Número" value={novaMesa} onChange={(e) => setNovaMesa(e.target.value)} /></label><button className="g-btn g-btn-claro" disabled={!!ocupado}>{ocupado === "nova-mesa" ? "Adicionando…" : "Adicionar mesa"}</button></form>
-      <div className="g-cardapio-tabela">{mesas.map((m) => <div className="g-produto-config g-mesa-config" key={m.numero}><div><b>Mesa {m.numero}</b><small>Número usado nas comandas</small></div><label>Nome<input value={m.nome} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, nome: e.target.value } : x))} /></label><label>Lugares<select value={m.lugares} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, lugares: Number(e.target.value) } : x))} aria-label={`Lugares da mesa ${m.numero}`}>{[2, 4, 6, 8, 10, 12, 16, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}</select></label><label className="g-produto-ativo"><input type="checkbox" checked={m.ativa} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, ativa: e.target.checked } : x))} />Ativa</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void acao({ acao: "mesa", numero: m.numero, nome: m.nome, ativa: m.ativa, lugares: m.lugares }, `mesa-${m.numero}`)}>{ocupado === `mesa-${m.numero}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
+      <div className="g-cardapio-tabela">{mesas.map((m) => <div className="g-produto-config g-mesa-config" key={m.numero}><div><b>Mesa {m.numero}</b><small>Número usado nas comandas</small></div><label>Nome<input value={m.nome} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, nome: e.target.value } : x))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={m.ativa} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, ativa: e.target.checked } : x))} />Ativa</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void acao({ acao: "mesa", numero: m.numero, nome: m.nome, ativa: m.ativa }, `mesa-${m.numero}`)}>{ocupado === `mesa-${m.numero}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>
     </>}
     {aba === "montagem" && <section className="g-montagem-relatorio">
-      <h1 className="g-montagem-impressao">Montagem de mesas · {new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</h1>
-      <div className="g-montagem-toolbar g-nao-imprimir"><p>Plano para {new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</p><div><button className="g-btn g-btn-claro" onClick={() => router.refresh()}>Atualizar dados</button><button className="g-btn g-btn-principal" onClick={() => window.print()}>Imprimir relatório</button></div></div>
+      <h1 className="g-montagem-impressao">Reservas por tamanho de grupo · {new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</h1>
+      <div className="g-montagem-toolbar g-nao-imprimir"><p>Reservas confirmadas para {new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</p><div><button className="g-btn g-btn-claro" onClick={() => router.refresh()}>Atualizar dados</button><button className="g-btn g-btn-principal" onClick={() => window.print()}>Imprimir relatório</button></div></div>
       <div className="g-montagem-indicadores">
         <article><span>Reservas ativas</span><strong>{plano.grupos.length}</strong></article>
         <article><span>Pessoas previstas</span><strong>{plano.pessoas}</strong></article>
-        <article><span>Mesas ocupadas</span><strong>{plano.mesasAtivas.filter((m) => m.grupos.length > 0).length}</strong></article>
-        <article><span>Capacidade ativa</span><strong>{plano.capacidade} <small>lugares</small></strong></article>
+        <article><span>Adultos</span><strong>{plano.adultos}</strong></article>
+        <article><span>Crianças</span><strong>{plano.criancas}</strong></article>
       </div>
       <section className="g-montagem-bloco">
-        <div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">RESUMO DA MONTAGEM</span><h2>Mesas por capacidade</h2><p>O sistema acomoda grupos juntos e compartilha uma mesa quando ainda há lugares.</p></div></div>
-        {plano.porCapacidade.length ? <div className="g-montagem-tipos">{plano.porCapacidade.map((tipo) => <article key={tipo.lugares}><span className="g-montagem-icone">{tipo.lugares}</span><div><strong>{tipo.total} {tipo.total === 1 ? "mesa" : "mesas"} de {tipo.lugares} lugares</strong><small>{tipo.usadas} em uso</small></div><b>{tipo.total * tipo.lugares} <small>lugares</small></b></article>)}</div> : <p className="g-vazio">Cadastre mesas e capacidades na aba Mesas para montar o relatório.</p>}
+        <div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">DISTRIBUIÇÃO DAS RESERVAS</span><h2>Quantidade por número de pessoas</h2><p>Este resumo mostra o tamanho das reservas; a definição e a montagem das mesas ficam com você.</p></div></div>
+        {plano.porTamanho.length ? <div className="g-montagem-tipos">{plano.porTamanho.map((grupo) => <article key={grupo.pessoas}><span className="g-montagem-icone">{grupo.pessoas}</span><div><strong>{grupo.reservas} {grupo.reservas === 1 ? "reserva" : "reservas"} de {grupo.pessoas} {grupo.pessoas === 1 ? "pessoa" : "pessoas"}</strong><small>{grupo.adultos} adultos · {grupo.criancas} crianças</small></div><b>{grupo.reservas * grupo.pessoas} <small>pessoas</small></b></article>)}</div> : <p className="g-vazio">Não há reservas confirmadas para esta data.</p>}
       </section>
-      <section className="g-montagem-bloco">
-        <div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">DISTRIBUIÇÃO</span><h2>Mapa de ocupação</h2></div></div>
-        {plano.mesasAtivas.some((m) => m.grupos.length > 0) ? <div className="g-montagem-mapa">{plano.mesasAtivas.filter((m) => m.grupos.length > 0).map((m) => <article key={m.numero}><header><strong>{m.nome}</strong><span>{m.ocupacao} / {m.lugares} lugares</span></header><div className="g-montagem-barra"><i style={{ width: `${Math.min(100, m.ocupacao / m.lugares * 100)}%` }} /></div><ul>{m.grupos.map((g) => <li key={g.id}><span>{g.nome}</span><small>{g.pessoas} {g.pessoas === 1 ? "pessoa" : "pessoas"} · {g.codigo}</small></li>)}</ul></article>)}</div> : <p className="g-vazio">Não há reservas ativas para esta data ou nenhuma mesa ativa com capacidade suficiente.</p>}
-      </section>
-      {plano.semMesa.length > 0 && <section className="g-montagem-alerta"><h2>Reservas sem mesa compatível ({plano.semMesa.length})</h2><p>Cadastre mesas maiores ou ajuste as capacidades. Cada reserva permanece inteira.</p><ul>{plano.semMesa.map((g) => <li key={g.id}><strong>{g.nome}</strong><span>{g.pessoas} lugares · reserva {g.codigo}</span></li>)}</ul></section>}
-      <p className="g-montagem-nota">{plano.alocadas} de {plano.pessoas} pessoas distribuídas · {Math.max(0, plano.capacidadeUsada - plano.alocadas)} lugares livres nas mesas em uso.</p>
     </section>}
     {aba === "bebidas" && <>
     <section className="g-cardapio-gestao" id="cardapio"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">CARDÁPIO</span><h2>Bebidas e preços</h2><p>Defina o preço antes de liberar o item aos garçons.</p></div></div>

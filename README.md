@@ -47,10 +47,9 @@ Para ativar, execute `supabase/comandas.sql` no SQL Editor do Supabase. O script
 20 mesas iniciais e o catálogo de bebidas; os preços começam em R$ 0,00 para serem preenchidos
 em **Gestão → Comandas e caixa → Bebidas e preços** antes de liberar os itens aos garçons.
 
-Para definir quantos lugares cada mesa tem e usar o relatório de montagem, execute uma vez
-`supabase/mesas_capacidade.sql` no SQL Editor do Supabase. Depois ajuste os lugares na aba Mesas.
-A aba Montagem de mesas distribui as reservas ativas sem separar grupos e permite imprimir ou
-salvar o relatório como PDF pelo navegador.
+A aba Tamanho dos grupos resume as reservas confirmadas do dia por quantidade de pessoas e permite
+imprimir ou salvar o relatório como PDF pelo navegador. A montagem física das mesas fica a critério
+da equipe do restaurante.
 
 No link único `/garcom`, a primeira tela é o mapa das mesas; a aba Reservas mantém a lista de chegadas.
 Mesas ocupadas aparecem em verde, mesas com mais de uma comanda em amarelo e mesas livres em cinza.

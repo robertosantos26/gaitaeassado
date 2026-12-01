@@ -4,7 +4,7 @@ const abas = [
   { id: "comandas", nome: "Comandas e caixa" },
   { id: "mesas", nome: "Mesas" },
   { id: "bebidas", nome: "Bebidas" },
-  { id: "montagem", nome: "Montagem de mesas" },
+  { id: "montagem", nome: "Reservas por tamanho" },
 ] as const;
 
 export default function AbasGestao({ aba, data }: { aba: string; data: string }) {

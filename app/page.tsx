@@ -43,37 +43,30 @@ export default function Home() {
               prato, ainda soltando fumaça.
             </p>
           </Reveal>
-          <div className="colagem">
-            <Reveal className="colagem-a">
+          <div className="mosaico">
+            <Reveal className="mosaico-item">
               <div className="curtina">
-                <Image src="/images/costela-grelha.jpg" alt="Costela na grelha vertical sobre a brasa"
-                  width={399} height={501} sizes="(max-width: 900px) 55vw, 24vw" />
+                <Image src="/images/espetos-abacaxi.jpg" alt="Costelas na grelha com abacaxis assando ao redor" width={546} height={366} sizes="(max-width: 900px) 46vw, 24vw" />
               </div>
             </Reveal>
-            <Reveal className="colagem-b" delay={220}>
+            <Reveal className="mosaico-item" delay={120}>
               <div className="curtina">
-                <Image src="/images/espetos-abacaxi.jpg" alt="Costelas na grelha com abacaxis assando ao redor"
-                  width={546} height={366} sizes="(max-width: 900px) 70vw, 32vw" />
+                <Image src="/images/costela-grelha.jpg" alt="Costela na grelha vertical sobre a brasa" width={399} height={501} sizes="(max-width: 900px) 46vw, 24vw" />
               </div>
             </Reveal>
-          </div>
-        </section>
-
-        <section className="carnes" aria-label="Nossas carnes">
-          <div className="carnes-trio">
-            <Reveal className="carnes-item">
+            <Reveal className="mosaico-item vertical" delay={200}>
               <div className="curtina">
-                <Image src="/images/carnes-espetos.jpg" alt="Espetos de carne assando sobre a brasa" width={630} height={852} sizes="(max-width: 700px) 72vw, 30vw" />
+                <Image src="/images/carnes-espetos.jpg" alt="Espetos de carne assando sobre a brasa" width={630} height={852} sizes="(max-width: 900px) 31vw, 16vw" />
               </div>
             </Reveal>
-            <Reveal className="carnes-item" delay={150}>
+            <Reveal className="mosaico-item vertical" delay={280}>
               <div className="curtina">
-                <Image src="/images/costelas-abacaxi.jpg" alt="Costelas assando no fogo de chão com abacaxis ao redor" width={609} height={837} sizes="(max-width: 700px) 72vw, 30vw" />
+                <Image src="/images/costelas-abacaxi.jpg" alt="Costelas assando no fogo de chão com abacaxis ao redor" width={609} height={837} sizes="(max-width: 900px) 31vw, 16vw" />
               </div>
             </Reveal>
-            <Reveal className="carnes-item" delay={300}>
+            <Reveal className="mosaico-item vertical" delay={360}>
               <div className="curtina">
-                <Image src="/images/cordeiro-corte-mesa.jpg" alt="Garçom cortando o cordeiro assado na mesa do cliente" width={589} height={859} sizes="(max-width: 700px) 72vw, 30vw" />
+                <Image src="/images/cordeiro-corte-mesa.jpg" alt="Garçom cortando o cordeiro assado na mesa do cliente" width={589} height={859} sizes="(max-width: 900px) 31vw, 16vw" />
               </div>
             </Reveal>
           </div>
@@ -139,7 +132,7 @@ export default function Home() {
                 <p>Mostre o código na recepção. Sua mesa estará esperando.</p>
               </li>
               <li>
-                <h3>Aproveite o rodízio</h3>
+                <h3>Aproveite a experiência</h3>
                 <p>As carnes e as bebidas chegam até você. No fim, a conta sai numa única comanda.</p>
               </li>
             </ol>

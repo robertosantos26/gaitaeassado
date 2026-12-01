@@ -14,6 +14,7 @@ export default function Home() {
       <main id="inicio">
         <section className="hero">
           <div className="hero-texto">
+            <div className="hero-brasas" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
             <h1 className="mask"><span>Uma experiência gaúcha <br className="br-lg" />de fogo de chão<br /><span className="e-logo" role="img" aria-label="e"><Image src="/images/logo-ampersand.png" alt="" width={108} height={128} /></span> Música ao vivo</span></h1>
             <p className="hero-sub">{site.subchamada}</p>
             <div className="hero-acoes">

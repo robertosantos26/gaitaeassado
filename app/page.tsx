@@ -17,8 +17,8 @@ export default function Home() {
             <h1 className="mask"><span className="hero-titulo-conteudo">
               <span className="hero-titulo-primeira">Uma experiência gaúcha,</span>
               <span className="hero-titulo-duplo">
-                <span className="hero-titulo-frases"><span>Fogo de chão</span><span><span className="sr-only">e </span>Música ao vivo</span></span>
-                <span className="hero-titulo-simbolo" aria-hidden="true"><Image src="/images/logo-ampersand.png" alt="" width={108} height={145} /></span>
+                <span className="hero-titulo-frases"><span>Fogo de chão</span><span>Música ao vivo</span></span>
+                <span className="hero-titulo-simbolo" role="img" aria-label="e"><Image src="/images/logo-ampersand.png" alt="" width={108} height={145} /></span>
               </span>
             </span></h1>
             <p className="hero-sub">{site.subchamada}</p>

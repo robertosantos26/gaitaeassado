@@ -74,7 +74,7 @@ a { color: inherit; }
 .topo nav a { text-decoration: none; position: relative; padding-block: .2rem; }
 .topo nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--brasa); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--suave); }
 .topo nav a:hover::after { transform: scaleX(1); }
-@media (max-width: 760px) { .topo nav { display: none; } .topo .btn { margin-left: auto; } .marca span { font-size: 1rem; } }
+@media (max-width: 760px) { .topo { gap: .75rem; } .topo nav { display: none; } .topo .btn { margin-left: auto; white-space: nowrap; padding: .6rem 1rem; font-size: .95rem; } .marca { gap: .5rem; } .marca span { font-size: .95rem; white-space: nowrap; } .marca img { width: 38px; height: 38px; } }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100svh; }
@@ -103,7 +103,7 @@ a { color: inherit; }
 .historia-corpo { display: grid; gap: 1.25rem; max-width: 33rem; }
 .historia h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); color: var(--creme); margin-bottom: .6rem; }
 .colagem { position: relative; min-height: clamp(380px, 46vw, 620px); }
-.colagem img, .colagem video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.colagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .colagem-a { position: absolute; left: 0; top: 0; width: 46%; aspect-ratio: 4 / 5; z-index: 1; }
 .colagem-b { position: absolute; right: 0; bottom: 0; width: 66%; aspect-ratio: 3 / 2; box-shadow: -24px -24px 0 var(--carvao); }
 @media (max-width: 900px) { .historia { grid-template-columns: 1fr; } .colagem { min-height: 440px; } }
@@ -159,43 +159,64 @@ a { color: inherit; }
 @media (max-width: 560px) { .passos ol { grid-template-columns: 1fr; } }
 
 /* Visite */
-.visite { display: grid; gap: clamp(2rem, 4vw, 3rem); padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 5vw, 4.5rem); background: var(--carvao-2); }
-.visite-topo { display: flex; align-items: center; gap: 1.5rem; }
-.visite-logo { border-radius: 50%; border: 2px solid rgba(239,221,181,.25); flex: none; }
-.visite h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); color: var(--creme); margin-top: .4rem; }
-.visite-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: stretch; }
-.visite-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-content: start; }
-.info-card { background: rgba(239,221,181,.05); border: 1px solid rgba(239,221,181,.14); border-radius: 14px; padding: 1.5rem; display: grid; gap: .9rem; align-content: start; }
-.info-card h3 { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--brasa); font-weight: 700; }
-.info-card address { font-style: normal; display: grid; gap: .15rem; line-height: 1.4; }
-.info-card address strong { color: var(--creme); font-size: 1.15rem; }
-.info-card address span { opacity: .85; font-size: 1rem; }
-.info-link, .info-lista a { color: var(--creme); text-decoration-color: rgba(242,107,29,.7); text-underline-offset: .22em; }
-.info-link:hover, .info-lista a:hover { color: #fff; }
-.info-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
-.info-lista li { display: grid; gap: .1rem; }
-.info-lista li span { font-size: .85rem; opacity: .65; }
-.info-horarios { margin: 0; display: grid; gap: .6rem; }
-.info-horarios dt { color: var(--creme); font-weight: 600; line-height: 1.35; }
-.info-horarios dd { margin: 0; opacity: .85; }
-.info-card-cta { background: linear-gradient(135deg, rgba(245,138,31,.16), rgba(184,54,15,.22)); border-color: rgba(242,107,29,.35); align-content: space-between; }
-.info-card-cta p { font-size: 1.05rem; }
-.info-card-cta .btn { width: 100%; }
-.visite-mapa { min-height: 360px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(239,221,181,.14); }
-.visite-mapa iframe { width: 100%; height: 100%; min-height: 360px; border: 0; display: block; filter: grayscale(.25) contrast(1.05); }
-@media (max-width: 1000px) { .visite-grade { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .visite-cards { grid-template-columns: 1fr; } .visite-topo { gap: 1rem; } .visite-logo { width: 68px; height: 68px; } }
+.visite { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem); background: var(--carvao-2); }
+.visite-cab { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.visite-cab img { border-radius: 50%; flex: none; }
+.visite h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--creme); }
+.visite-dados { margin: 0 0 1.5rem; }
+.visite-dados > div { display: grid; grid-template-columns: 6rem 1fr; gap: .75rem; padding: .8rem 0; border-top: 1px solid rgba(239,221,181,.16); }
+.visite-dados > div:last-child { border-bottom: 1px solid rgba(239,221,181,.16); }
+.visite-dados dt { font-family: var(--f-titulo); font-weight: 600; font-size: .95rem; color: var(--brasa); }
+.visite-dados dd { margin: 0; font-size: 1.02rem; line-height: 1.5; }
+.visite-dados a { text-decoration: none; }
+.visite-dados a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--brasa); text-underline-offset: .2em; }
+.visite-links { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.visite-mapa { align-self: stretch; min-height: 280px; background: var(--carvao); }
+.visite-mapa iframe { width: 100%; height: 100%; min-height: 280px; border: 0; display: block; filter: grayscale(.3); }
+@media (max-width: 800px) {
+  .visite { grid-template-columns: 1fr; }
+  .visite-mapa, .visite-mapa iframe { min-height: 200px; height: 200px; }
+  .visite-dados > div { grid-template-columns: 5rem 1fr; padding: .65rem 0; }
+}
 
-.rodape { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem 2rem; align-items: center; padding: 2rem clamp(1.25rem, 5vw, 4.5rem); font-size: .95rem; border-top: 1px solid rgba(239,221,181,.12); }
-.rodape-marca { display: flex; align-items: center; gap: 1rem; }
-.rodape-marca img { border-radius: 50%; flex: none; }
-.rodape-marca div { display: grid; line-height: 1.35; }
-.rodape-marca strong { color: var(--creme); font-family: var(--f-titulo); }
-.rodape-marca span { opacity: .75; font-size: .9rem; }
-.rodape-links { display: flex; flex-wrap: wrap; gap: 1.25rem; justify-content: flex-end; }
-.rodape-links a { text-decoration-color: rgba(239,221,181,.35); text-underline-offset: .2em; }
-.rodape small { grid-column: 1 / -1; opacity: .55; padding-top: 1rem; border-top: 1px solid rgba(239,221,181,.08); }
-@media (max-width: 700px) { .rodape { grid-template-columns: 1fr; } .rodape-links { justify-content: flex-start; } }
+.rodape { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1rem clamp(1.25rem, 5vw, 4.5rem); font-size: .9rem; border-top: 1px solid rgba(239,221,181,.12); }
+.rodape-marca { display: flex; align-items: center; gap: .7rem; opacity: .85; }
+.rodape-marca img { border-radius: 50%; }
+.rodape-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.rodape-links a { text-decoration-color: rgba(239,221,181,.35); text-underline-offset: .2em; opacity: .85; }
+
+/* Nossas carnes: três fotos lado a lado */
+.carnes { padding: 0 clamp(1.25rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem); }
+.carnes-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.6rem, 1.6vw, 1.25rem); }
+.carnes-item { aspect-ratio: 3 / 4; overflow: hidden; }
+.carnes-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
+.carnes-item:hover img { transform: scale(1.04); }
+@media (max-width: 700px) {
+  .carnes { padding-inline: 0; }
+  .carnes-trio { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: clamp(1.25rem, 5vw, 4.5rem); scrollbar-width: none; }
+  .carnes-trio::-webkit-scrollbar { display: none; }
+  .carnes-item { flex: 0 0 72%; scroll-snap-align: center; }
+}
+
+/* "&" do logotipo: laranja, maior e inclinado */
+.e-logo { display: inline-block; font-style: italic; font-weight: 800; color: var(--brasa); font-size: 1.3em; line-height: .7; transform: rotate(-9deg); margin: 0 .04em; }
+.hero h1 { font-size: clamp(1.9rem, 3.3vw, 3.6rem); }
+@media (max-width: 1000px) { .br-lg { display: none; } .hero h1 { font-size: clamp(1.9rem, 6.4vw, 2.8rem); } }
+.hero .mask { padding-top: .18em; margin-top: -.18em; }
+
+/* Faixa do cordeiro no celular: mostra a foto inteira, sem cortar o rapaz */
+@media (max-width: 760px) {
+  .faixa { height: auto; aspect-ratio: 5 / 4; }
+  .px-in { inset: 0; transform: none !important; }
+  .px-in img { object-position: center; }
+  .faixa-texto p { font-size: 1.35rem; }
+}
+
+/* Botão verde do WhatsApp */
+.btn-whats { background: #1fa855; color: #fff; gap: .6rem; }
+.btn-whats:hover { background: #178a45; box-shadow: 0 10px 28px -8px rgba(31, 168, 85, .6); }
+.btn-whats svg { flex: none; }
+.aviso-grupo { background: #e3f4e8; color: #14502a; padding: .7rem .9rem; border-radius: 8px; font-size: .98rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

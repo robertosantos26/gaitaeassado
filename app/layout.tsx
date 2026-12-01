@@ -16,12 +16,12 @@ const texto = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "Experiência Gaúcha | Gaita e Assado",
+  title: "Gaita e Assado | Experiência Gaúcha",
   description:
-    "Uma experiência gaúcha com fogo de chão, rodízio e música tradicional ao vivo. Sábados, domingos e feriados a partir das 11:30h, em Bento Gonçalves.",
+    "Uma experiência gaúcha com fogo de chão, rodízio e música tradicional ao vivo. Sábados, domingos e feriados, das 11:30h às 15h, em Bento Gonçalves.",
   icons: { icon: "/images/logo.jpg", shortcut: "/images/logo.jpg", apple: "/images/logo.jpg" },
   openGraph: {
-    title: "Experiência Gaúcha | Gaita e Assado",
+    title: "Gaita e Assado | Experiência Gaúcha",
     description: "Experiência gaúcha, fogo de chão e música tradicional ao vivo em Bento Gonçalves.",
     images: ["/images/gaucho-costela.webp"],
   },

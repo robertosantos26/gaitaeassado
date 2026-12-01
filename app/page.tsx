@@ -3,7 +3,6 @@ import Cabecalho from "@/components/Cabecalho";
 import Parallax from "@/components/Parallax";
 import Reveal from "@/components/Reveal";
 import HeroVideo from "@/components/HeroVideo";
-import VideoLoop from "@/components/VideoLoop";
 import ReservarButton from "@/components/ReservarButton";
 import { site } from "@/lib/site";
 
@@ -15,7 +14,7 @@ export default function Home() {
       <main id="inicio">
         <section className="hero">
           <div className="hero-texto">
-            <h1 className="mask"><span>{site.chamada}</span></h1>
+            <h1 className="mask"><span>Uma experiência gaúcha <br className="br-lg" />de fogo de chão<br /><em className="e-logo" aria-label="e">&amp;</em> Música ao vivo</span></h1>
             <p className="hero-sub">{site.subchamada}</p>
             <div className="hero-acoes">
               <ReservarButton className="btn btn-brasa">Faça sua reserva</ReservarButton>
@@ -25,7 +24,7 @@ export default function Home() {
           <div className="hero-foto">
             <HeroVideo
               faixas={[
-                { src: "/videos/gaita-assado-experiencia.mp4", poster: "/images/gaucho-costela.webp", legenda: "Carne sendo cortada à mesa no Gaita e Assado" },
+                { src: "/videos/gaita-assado-experiencia.mp4", poster: "/images/carne-cortando-poster.jpg", legenda: "Carne sendo cortada à mesa no Gaita e Assado" },
                 { src: "/videos/musicos-ao-vivo.mp4", poster: "/images/musicos-ao-vivo-poster.jpg", legenda: "Músicos tocando música gaúcha ao vivo no Gaita e Assado" },
               ]}
             />
@@ -47,14 +46,34 @@ export default function Home() {
           <div className="colagem">
             <Reveal className="colagem-a">
               <div className="curtina">
-                <VideoLoop src="/videos/costela-assando.mp4" poster="/images/costela-assando-poster.jpg"
-                  legenda="Costelas assando na grelha vertical ao lado da brasa" />
+                <Image src="/images/costela-grelha.jpg" alt="Costela na grelha vertical sobre a brasa"
+                  width={399} height={501} sizes="(max-width: 900px) 55vw, 24vw" />
               </div>
             </Reveal>
             <Reveal className="colagem-b" delay={220}>
               <div className="curtina">
                 <Image src="/images/espetos-abacaxi.jpg" alt="Costelas na grelha com abacaxis assando ao redor"
                   width={546} height={366} sizes="(max-width: 900px) 70vw, 32vw" />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="carnes" aria-label="Nossas carnes">
+          <div className="carnes-trio">
+            <Reveal className="carnes-item">
+              <div className="curtina">
+                <Image src="/images/carnes-espetos.jpg" alt="Espetos de carne assando sobre a brasa" width={630} height={852} sizes="(max-width: 700px) 72vw, 30vw" />
+              </div>
+            </Reveal>
+            <Reveal className="carnes-item" delay={150}>
+              <div className="curtina">
+                <Image src="/images/costelas-abacaxi.jpg" alt="Costelas assando no fogo de chão com abacaxis ao redor" width={609} height={837} sizes="(max-width: 700px) 72vw, 30vw" />
+              </div>
+            </Reveal>
+            <Reveal className="carnes-item" delay={300}>
+              <div className="curtina">
+                <Image src="/images/cordeiro-corte-mesa.jpg" alt="Garçom cortando o cordeiro assado na mesa do cliente" width={589} height={859} sizes="(max-width: 700px) 72vw, 30vw" />
               </div>
             </Reveal>
           </div>
@@ -128,90 +147,55 @@ export default function Home() {
         </section>
 
         <section className="visite" id="visite">
-          <Reveal className="visite-topo">
-            <Image src="/images/logo.jpg" alt={`Logo ${site.nome}`} width={96} height={96} className="visite-logo" />
-            <div>
-              <span className="musica-selo">VISITE O GAITA E ASSADO</span>
-              <h2 className="mask"><span>Venha nos visitar</span></h2>
+          <Reveal className="visite-info">
+            <div className="visite-cab">
+              <Image src="/images/logo.jpg" alt={`Logo ${site.nome}`} width={56} height={56} />
+              <h2>Venha nos visitar</h2>
             </div>
+            <dl className="visite-dados">
+              <div>
+                <dt>Endereço</dt>
+                <dd>
+                  <a href={site.mapa} target="_blank" rel="noreferrer">{site.enderecoLinha1}<br />{site.enderecoLinha2}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Horário</dt>
+                <dd>{site.horarios.map((h) => (<span key={h.dia}>{h.dia}<br />{h.horas}</span>))}</dd>
+              </div>
+              <div>
+                <dt>Contato</dt>
+                <dd className="visite-links">
+                  <a href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
+                  <a href={`https://wa.me/${site.telefoneLink.replace("+", "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                  {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a>}
+                </dd>
+              </div>
+            </dl>
+            <ReservarButton className="btn btn-brasa">Faça sua reserva</ReservarButton>
           </Reveal>
-
-          <div className="visite-grade">
-            <Reveal className="visite-cards">
-              <article className="info-card">
-                <h3>Endereço</h3>
-                <address>
-                  <strong>{site.enderecoLinha1}</strong>
-                  <span>{site.enderecoLinha2}</span>
-                </address>
-                <a className="info-link" href={site.mapa} target="_blank" rel="noreferrer">Abrir no Google Maps ↗</a>
-              </article>
-
-              <article className="info-card">
-                <h3>Contato</h3>
-                <ul className="info-lista">
-                  <li>
-                    <span>Telefone</span>
-                    <a href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
-                  </li>
-                  <li>
-                    <span>WhatsApp</span>
-                    <a href={`https://wa.me/${site.telefoneLink.replace("+", "")}`} target="_blank" rel="noreferrer">Chamar no WhatsApp ↗</a>
-                  </li>
-                  {site.instagram && (
-                    <li>
-                      <span>Instagram</span>
-                      <a href={site.instagram} target="_blank" rel="noreferrer">@gaitaeassado ↗</a>
-                    </li>
-                  )}
-                </ul>
-              </article>
-
-              <article className="info-card">
-                <h3>Horário de funcionamento</h3>
-                <dl className="info-horarios">
-                  {site.horarios.map((h) => (
-                    <div key={h.dia}>
-                      <dt>{h.dia}</dt>
-                      <dd>{h.horas}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </article>
-
-              <article className="info-card info-card-cta">
-                <p>Reserve com antecedência. As vagas de cada dia são limitadas.</p>
-                <ReservarButton className="btn btn-brasa">Faça sua reserva</ReservarButton>
-              </article>
-            </Reveal>
-
-            <Reveal className="visite-mapa" delay={150}>
-              <iframe
-                title={`Mapa: ${site.nome}`}
-                src={`https://www.google.com/maps?q=${encodeURIComponent(site.endereco)}&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </Reveal>
-          </div>
+          <Reveal className="visite-mapa" delay={120}>
+            <iframe
+              title={`Mapa: ${site.nome}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(site.endereco)}&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </Reveal>
         </section>
       </main>
 
       <footer className="rodape">
         <div className="rodape-marca">
-          <Image src="/images/logo.jpg" alt="" width={48} height={48} />
-          <div>
-            <strong>{site.nome}</strong>
-            <span>{site.enderecoLinha1}, {site.enderecoLinha2}</span>
-          </div>
+          <Image src="/images/logo.jpg" alt="" width={36} height={36} />
+          <span>© {new Date().getFullYear()} {site.nome}</span>
         </div>
         <div className="rodape-links">
           <a href={`tel:${site.telefoneLink}`}>{site.telefone}</a>
-          {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}
-          <a href={site.mapa} target="_blank" rel="noreferrer">Como chegar ↗</a>
+          {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a>}
+          <a href={site.mapa} target="_blank" rel="noreferrer">Como chegar</a>
         </div>
-        <small>© {new Date().getFullYear()} {site.nome}. Todos os direitos reservados.</small>
       </footer>
     </>
   );

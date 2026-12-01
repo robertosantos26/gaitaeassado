@@ -14,6 +14,7 @@ export default function Home() {
       <main id="inicio">
         <section className="hero">
           <div className="hero-texto">
+            <video className="hero-brasa-video" autoPlay loop muted playsInline preload="auto" aria-hidden="true" tabIndex={-1}><source src="/videos/brasas-hero.mp4" type="video/mp4" /></video>
             <h1 className="mask"><span>Uma experiência gaúcha <br className="br-lg" />de fogo de chão<br /><span className="e-logo" role="img" aria-label="e"><Image src="/images/logo-ampersand.png" alt="" width={108} height={128} /></span> Música ao vivo</span></h1>
             <p className="hero-sub">{site.subchamada}</p>
             <div className="hero-acoes">

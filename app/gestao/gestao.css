@@ -335,4 +335,12 @@
   .g-modal-produto-rodape { align-items: stretch; flex-direction: column; }
   .g-modal-produto-rodape > div > button { flex: 1; }
 }
-
+/* Mantém a tipografia operacional do garçom independente dos títulos do site público. */
+.g-garcom-root h1,
+.g-garcom-root h2,
+.g-garcom-root h3 {
+  font-family: var(--f-titulo);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}

@@ -193,6 +193,15 @@
 .g-caixa-comanda h2 { font-size: 1.25rem; margin: .2rem 0; }
 .g-caixa-comanda header p, .g-caixa-comanda footer small { color: var(--suave); font-size: .9rem; }
 .g-caixa-comanda-total { font: 800 1.45rem var(--f-titulo); color: var(--brasa-esc); white-space: nowrap; }
+.g-caixa-comanda-resumo { width: 100%; display: flex; align-items: center; gap: .85rem; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.g-caixa-comanda-resumo:focus-visible { outline: 2px solid var(--brasa); outline-offset: 4px; border-radius: 8px; }
+.g-comanda-resumo-info { display: grid; gap: .08rem; min-width: 0; margin-right: auto; }
+.g-comanda-resumo-info strong { font: 700 1.02rem var(--f-titulo); }
+.g-comanda-resumo-info small { color: var(--suave); font-size: .9rem; }
+.g-comanda-resumo-seta { flex: 0 0 auto; color: var(--suave); transition: transform .2s; }
+.g-caixa-comanda.expandida .g-comanda-resumo-seta { transform: rotate(180deg); }
+.g-caixa-comanda.paga:not(.expandida) { gap: 0; padding: .65rem 1.2rem; }
+.g-caixa-comanda.paga .g-caixa-comanda-total { font-size: 1.2rem; }
 .g-caixa-linhas { display: grid; }
 .g-caixa-linha { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--linha); padding: .55rem 0; }
 .g-caixa-linha > span:first-child { display: grid; gap: .15rem; }
@@ -323,6 +332,8 @@
   .g-comandas-filtros input { width: 100%; }
   .g-bebidas { grid-template-columns: 1fr; }
   .g-caixa-comanda > header, .g-caixa-comanda > footer { align-items: start; flex-direction: column; }
+  .g-caixa-comanda-resumo { align-items: center; gap: .55rem; }
+  .g-comanda-resumo-info small { font-size: .76rem; }
   .g-produto-config { grid-template-columns: 1fr 1fr; }
   .g-produto-config > div { grid-column: 1 / -1; }
   .g-mesa-config { grid-template-columns: 1fr 1fr; }

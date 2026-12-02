@@ -6,6 +6,24 @@ import HeroVideo from "@/components/HeroVideo";
 import ReservarButton from "@/components/ReservarButton";
 import { site } from "@/lib/site";
 
+const avaliacoesGoogle = [
+  {
+    nome: "Jonas Pinto",
+    perfil: "https://www.google.com/maps/contrib/111799394305276057819/reviews?hl=pt-BR",
+    texto: "Uma experiência extraordinária da cultura gaúcha: churrasco e música raiz em ambiente Serrano com ótimo clima",
+  },
+  {
+    nome: "Gabrielle Rasquinha",
+    perfil: "https://www.google.com/maps/contrib/114937729035789877834/reviews?hl=pt-BR",
+    texto: "Lugar maravilhoso! Comida muito boa, tradição gaúcha, carnes maravilhosos e acompanhamentos também. Tudo muito bom.",
+  },
+  {
+    nome: "Andre Luis Tucci Semeghini",
+    perfil: "https://www.google.com/maps/contrib/100558386113472984086/reviews?hl=pt-BR",
+    texto: "O lugar é pitoresco, com uma linda tradição gaúcha, um churrasco maravilhoso e o atendimento irretocável, além da música de raiz gaúcha. Vale muito apena conhecer e desfrutar dessa experiência!",
+  },
+];
+
 export default function Home() {
   return (
     <>
@@ -143,6 +161,30 @@ export default function Home() {
               </li>
             </ol>
           </Reveal>
+        </section>
+
+        <section className="avaliacoes" id="avaliacoes" aria-labelledby="avaliacoes-titulo">
+          <div className="avaliacoes-cabecalho">
+            <span>AVALIAÇÕES NO GOOGLE</span>
+            <h2 id="avaliacoes-titulo">Quem viveu, recomenda.</h2>
+          </div>
+          <div className="avaliacoes-grade">
+            {avaliacoesGoogle.map((avaliacao) => (
+              <article className="avaliacao-card" key={avaliacao.nome}>
+                <div className="avaliacao-estrelas" aria-label="5 de 5 estrelas">★★★★★</div>
+                <blockquote>“{avaliacao.texto}”</blockquote>
+                <footer>
+                  <a href={avaliacao.perfil} target="_blank" rel="noreferrer">{avaliacao.nome}</a>
+                  <span>Google · 5 estrelas</span>
+                </footer>
+              </article>
+            ))}
+          </div>
+          <div className="avaliacoes-acoes">
+            <a className="btn btn-contorno" href="https://www.google.com/maps?cid=13460611581986479959" target="_blank" rel="noreferrer">
+              Ver avaliações no Google
+            </a>
+          </div>
         </section>
 
         <section className="visite" id="visite">

@@ -26,6 +26,10 @@ fechar um dia, veja o exemplo no fim do `schema.sql`.
 Hoje criança de qualquer idade ocupa vaga. Para isentar crianças pequenas, altere o cálculo
 `adultos + criancas` nas duas funções SQL.
 
+## Calendário de reservas
+
+O formulário aceita reservas aos sábados e domingos. Dias úteis ficam fechados por padrão; para abrir em feriados ou ocasiões especiais, selecione a data no Gestão e ative **Ativar feriado**. Para habilitar esse controle no banco, execute `supabase/agenda-reservas.sql` uma vez no SQL Editor do Supabase.
+
 ## Fase 2: Gestão (`/gestao`)
 
 Painel do dono: reservas do dia, vagas, capacidade por data, abrir/fechar reservas,

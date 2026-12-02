@@ -36,6 +36,8 @@ export async function POST(req: NextRequest) {
   }
 
   const { error } = await db.from("configuracao_dia").upsert(campos, { onConflict: "data" });
+  if (error && b.abertura_especial !== undefined && /abertura_especial|schema cache/i.test(error.message ?? ""))
+    return NextResponse.json({ erro: "Execute supabase/agenda-reservas.sql no SQL Editor do Supabase para ativar a abertura de feriados." }, { status: 409 });
   if (error) return NextResponse.json({ erro: "Não foi possível salvar." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

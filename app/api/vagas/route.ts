@@ -10,11 +10,19 @@ export async function GET(req: NextRequest) {
   }
   try {
     const db = supabaseServidor();
-    const [{ data: r, error }, { data: configuracao, error: erroConfiguracao }] = await Promise.all([
-      db.rpc("vagas_do_dia", { p_data: data }),
-      db.from("configuracao_dia").select("abertura_especial,reservas_abertas").eq("data", data).maybeSingle(),
-    ]);
+    const { data: r, error } = await db.rpc("vagas_do_dia", { p_data: data });
     if (error) throw error;
+
+    let { data: configuracao, error: erroConfiguracao } = await db
+      .from("configuracao_dia")
+      .select("abertura_especial,reservas_abertas")
+      .eq("data", data)
+      .maybeSingle();
+    if (erroConfiguracao && /abertura_especial|schema cache/i.test(erroConfiguracao.message ?? "")) {
+      const fallback = await db.from("configuracao_dia").select("reservas_abertas").eq("data", data).maybeSingle();
+      configuracao = fallback.data;
+      erroConfiguracao = fallback.error;
+    }
     if (erroConfiguracao) throw erroConfiguracao;
 
     const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();

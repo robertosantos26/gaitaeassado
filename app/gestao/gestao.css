@@ -111,7 +111,7 @@
 .g-comandas-main, .g-caixa-comandas { max-width: 1180px; }
 .g-comandas-capa { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; padding: .3rem 0 .6rem; }
 .g-comandas-capa h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .3rem 0 .55rem; }
-.g-comandas-total-turno { display: grid; gap: .12rem; min-width: 176px; padding: .7rem 1rem; background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; text-align: right; }
+.g-comandas-total-turno { display: grid; gap: .12rem; min-width: 176px; padding: .2rem 0; background: transparent; border: 0; border-radius: 0; text-align: right; }
 .g-comandas-total-turno span { color: var(--suave); font: 600 .78rem var(--f-titulo); }
 .g-comandas-total-turno strong { color: var(--brasa-esc); font: 800 1.45rem/1.15 var(--f-titulo); white-space: nowrap; }
 .g-comandas-capa p, .g-comandas-card-top p, .g-cardapio-cabecalho p { color: var(--suave); }

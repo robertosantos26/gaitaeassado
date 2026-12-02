@@ -23,7 +23,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: `Já existem ${v.ocupadas} pessoas reservadas. A capacidade não pode ser menor.` }, { status: 409 });
     campos.capacidade = cap;
   }
-  if (b.reservas_abertas !== undefined) campos.reservas_abertas = Boolean(b.reservas_abertas);
+  if (b.abertura_especial !== undefined) {
+    if (typeof b.abertura_especial !== "boolean")
+      return NextResponse.json({ erro: "A abertura especial deve ser verdadeira ou falsa." }, { status: 400 });
+    campos.abertura_especial = b.abertura_especial;
+    if (b.abertura_especial && b.reservas_abertas === undefined) campos.reservas_abertas = true;
+  }
+  if (b.reservas_abertas !== undefined) {
+    if (typeof b.reservas_abertas !== "boolean")
+      return NextResponse.json({ erro: "O estado das reservas deve ser verdadeiro ou falso." }, { status: 400 });
+    campos.reservas_abertas = b.reservas_abertas;
+  }
 
   const { error } = await db.from("configuracao_dia").upsert(campos, { onConflict: "data" });
   if (error) return NextResponse.json({ erro: "Não foi possível salvar." }, { status: 500 });

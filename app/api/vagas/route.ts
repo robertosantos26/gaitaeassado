@@ -13,14 +13,17 @@ export async function GET(req: NextRequest) {
     const { data: r, error } = await db.rpc("vagas_do_dia", { p_data: data });
     if (error) throw error;
 
-    let { data: configuracao, error: erroConfiguracao } = await db
+    const consultaConfiguracao = await db
       .from("configuracao_dia")
       .select("abertura_especial,reservas_abertas")
       .eq("data", data)
       .maybeSingle();
+    let configuracao: { abertura_especial?: boolean | null; reservas_abertas?: boolean | null } | null =
+      consultaConfiguracao.data as { abertura_especial?: boolean | null; reservas_abertas?: boolean | null } | null;
+    let erroConfiguracao = consultaConfiguracao.error;
     if (erroConfiguracao && /abertura_especial|schema cache/i.test(erroConfiguracao.message ?? "")) {
       const fallback = await db.from("configuracao_dia").select("reservas_abertas").eq("data", data).maybeSingle();
-      configuracao = fallback.data;
+      configuracao = fallback.data as typeof configuracao;
       erroConfiguracao = fallback.error;
     }
     if (erroConfiguracao) throw erroConfiguracao;

@@ -42,6 +42,7 @@ export default async function Page({ searchParams }: { searchParams: { data?: st
       hoje={hoje}
       capacidade={cfg.data?.capacidade ?? 200}
       aberto={cfg.data?.reservas_abertas ?? true}
+      aberturaEspecial={cfg.data?.abertura_especial ?? false}
       codigo={cfg.data?.codigo_garcom ?? null}
       reservas={(res.data ?? []) as Reserva[]}
       aba={aba}

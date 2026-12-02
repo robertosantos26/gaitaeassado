@@ -9,9 +9,25 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ erro: "data_invalida" }, { status: 400 });
   }
   try {
-    const { data: r, error } = await supabaseServidor().rpc("vagas_do_dia", { p_data: data });
+    const db = supabaseServidor();
+    const [{ data: r, error }, { data: configuracao, error: erroConfiguracao }] = await Promise.all([
+      db.rpc("vagas_do_dia", { p_data: data }),
+      db.from("configuracao_dia").select("abertura_especial,reservas_abertas").eq("data", data).maybeSingle(),
+    ]);
     if (error) throw error;
-    return NextResponse.json(r);
+    if (erroConfiguracao) throw erroConfiguracao;
+
+    const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();
+    const fimDeSemana = diaSemana === 0 || diaSemana === 6;
+    const diaEspecial = configuracao?.abertura_especial === true;
+    const reservasAbertas = configuracao?.reservas_abertas !== false;
+    const diaPermitido = fimDeSemana || diaEspecial;
+    const resposta = Array.isArray(r) ? r[0] : r;
+    return NextResponse.json({
+      ...resposta,
+      aberto: diaPermitido && reservasAbertas && resposta?.aberto !== false,
+      motivo: !diaPermitido ? "dia_sem_atendimento" : !reservasAbertas ? "fechado" : undefined,
+    });
   } catch {
     return NextResponse.json({ erro: "indisponivel" }, { status: 500 });
   }

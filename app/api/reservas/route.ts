@@ -52,11 +52,16 @@ export async function POST(req: NextRequest) {
 
   try {
     const db = supabaseServidor();
-    const { data: configuracao, error: erroConfiguracao } = await db
+    let { data: configuracao, error: erroConfiguracao } = await db
       .from("configuracao_dia")
       .select("abertura_especial,reservas_abertas")
       .eq("data", data)
       .maybeSingle();
+    if (erroConfiguracao && /abertura_especial|schema cache/i.test(erroConfiguracao.message ?? "")) {
+      const fallback = await db.from("configuracao_dia").select("reservas_abertas").eq("data", data).maybeSingle();
+      configuracao = fallback.data;
+      erroConfiguracao = fallback.error;
+    }
     if (erroConfiguracao) throw erroConfiguracao;
 
     const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();

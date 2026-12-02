@@ -148,7 +148,7 @@ export default function Home() {
         <section className="visite" id="visite">
           <Reveal className="visite-info">
             <div className="visite-cab">
-              <Image src="/images/logo.jpg" alt={`Logo ${site.nome}`} width={56} height={56} />
+              <Image src="/images/logo-horizontal.webp" alt={`Logo ${site.nome}`} width={774} height={470} />
               <h2>Venha nos visitar</h2>
             </div>
             <dl className="visite-dados">

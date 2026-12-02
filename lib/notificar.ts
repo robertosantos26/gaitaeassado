@@ -1,15 +1,39 @@
-// Avisa o dono por Telegram (gratuito). Se não estiver configurado, ignora.
+import webpush from "web-push";
+import { supabaseServidor } from "@/lib/supabase";
+
+// Envia um push para os celulares que ativaram os avisos no Gestão.
 export async function avisarDono(texto: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return;
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT;
+  if (!publicKey || !privateKey || !subject) return;
+
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text: texto }),
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+    const db = supabaseServidor();
+    const { data: dispositivos, error } = await db
+      .from("gestao_push_subscriptions")
+      .select("endpoint,subscription");
+    if (error || !dispositivos?.length) return;
+
+    const linhas = texto.split("\n");
+    const payload = JSON.stringify({
+      title: linhas[0] || "Nova reserva",
+      body: linhas.slice(1, 3).join(" · "),
+      url: "/gestao?aba=reservas",
     });
+
+    await Promise.all(dispositivos.map(async (dispositivo) => {
+      try {
+        await webpush.sendNotification(dispositivo.subscription, payload, { TTL: 60 * 60 * 24 });
+      } catch (erro: any) {
+        if (erro?.statusCode === 404 || erro?.statusCode === 410) {
+          await db.from("gestao_push_subscriptions").delete().eq("endpoint", dispositivo.endpoint);
+        }
+      }
+    }));
   } catch {
     // Falha no aviso nunca deve derrubar a reserva.
   }
 }
+

@@ -175,15 +175,9 @@ export default function Home() {
                 <blockquote>“{avaliacao.texto}”</blockquote>
                 <footer>
                   <a href={avaliacao.perfil} target="_blank" rel="noreferrer">{avaliacao.nome}</a>
-                  <span>Google · 5 estrelas</span>
                 </footer>
               </article>
             ))}
-          </div>
-          <div className="avaliacoes-acoes">
-            <a className="btn btn-contorno" href="https://www.google.com/maps?cid=13460611581986479959" target="_blank" rel="noreferrer">
-              Ver avaliações no Google
-            </a>
           </div>
         </section>
 

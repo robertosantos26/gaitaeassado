@@ -58,6 +58,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     };
   }, [reservas]);
   function total(c: Comanda) { return c.itens.filter((i) => i.status === "ativo").reduce((s, i) => s + i.preco_unit_centavos * i.quantidade, 0); }
+  const totalSelecionado = comandas.filter((c) => c.status === filtro).reduce((s, c) => s + total(c), 0);
 
   async function acao(body: object, chave: string, confirmacao?: string) {
     if (confirmacao && !window.confirm(confirmacao)) return;
@@ -109,7 +110,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
 
   return <main className={`g-main g-caixa-comandas ${aba === "montagem" ? "g-main-montagem" : ""}`}>
     <AbasGestao aba={aba} data={data} />
-    <section className="g-comandas-capa"><div>{titulos[aba][0] && <span className="g-comandas-kicker">{titulos[aba][0]}</span>}<h1>{titulos[aba][1]}</h1></div></section>
+    <section className="g-comandas-capa"><div>{titulos[aba][0] && <span className="g-comandas-kicker">{titulos[aba][0]}</span>}<h1>{titulos[aba][1]}</h1></div>{aba === "comandas" && <div className="g-comandas-total-turno"><span>{filtro === "aberta" ? "Total em aberto" : "Total pago"}</span><strong>{dinheiro(totalSelecionado)}</strong></div>}</section>
     {erro && <p className="g-erro" role="alert">{erro}</p>}
     {aba === "comandas" && <>
     <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar número ou mesa" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>

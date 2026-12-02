@@ -66,8 +66,10 @@ export async function POST(req: NextRequest) {
 
     const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();
     const fimDeSemana = diaSemana === 0 || diaSemana === 6;
-    if ((!fimDeSemana && configuracao?.abertura_especial !== true) || configuracao?.reservas_abertas === false)
+    if (!fimDeSemana && configuracao?.abertura_especial !== true)
       return erro(MENSAGENS.dia_sem_atendimento, 409);
+    if (configuracao?.reservas_abertas === false)
+      return erro(MENSAGENS.fechado, 409);
 
     const { data: r, error } = await db.rpc("criar_reserva", {
       p_data: data,

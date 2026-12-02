@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { cpfValido, formatarCpf, soDigitos } from "@/lib/cpf";
 import { site } from "@/lib/site";
 
-type Vagas = { restantes: number; aberto: boolean } | null;
+type Vagas = { restantes: number; aberto: boolean; motivo?: "dia_sem_atendimento" | "fechado" } | null;
 type Sucesso = { codigo: string; resumo: string };
 
 // A partir deste total de pessoas, a reserva é feita pelo WhatsApp.
@@ -61,6 +61,9 @@ export default function ReservarButton({
   const total = adultos + criancas;
   const grupoGrande = total >= GRUPO_WHATSAPP;
   const diaFechado = !!data && !!vagas && (!vagas.aberto || vagas.restantes <= 0);
+  const avisoDiaFechado = vagas?.motivo === "dia_sem_atendimento"
+    ? "O Gaita e Assado abre aos sábados, domingos e feriados com abertura especial. Escolha uma data disponível."
+    : "Não há mais reservas para esse dia.";
   const semVagasParaGrupo = !!vagas && vagas.aberto && vagas.restantes > 0 && vagas.restantes < total;
   const min = useMemo(hojeISO, []);
 
@@ -104,7 +107,7 @@ export default function ReservarButton({
     if (idades.some((i) => i === "")) return setErro("Informe a idade de cada criança.");
     if (total > site.maxPorReserva)
       return setErro(`Para mais de ${site.maxPorReserva} pessoas, fale conosco pelo WhatsApp.`);
-    if (diaFechado) return setErro("Não há mais reservas para esse dia.");
+    if (diaFechado) return setErro(avisoDiaFechado);
     if (semVagasParaGrupo)
       return setErro("Não há reservas suficientes para essa quantidade de pessoas nesse dia. Escolha outra data ou fale conosco pelo WhatsApp.");
     if (!lgpd) return setErro("Autorize o uso dos dados para concluir a reserva.");
@@ -224,7 +227,7 @@ export default function ReservarButton({
                 <label>Data desejada
                   <input type="date" min={min} value={data} onChange={(e) => setData(e.target.value)} />
                 </label>
-                {diaFechado && <p className="vagas vagas-fim">Não há mais reservas para esse dia.</p>}
+                {diaFechado && <p className="vagas vagas-fim">{avisoDiaFechado}</p>}
                 {!diaFechado && semVagasParaGrupo && (
                   <p className="vagas vagas-fim">Não há reservas suficientes para essa quantidade de pessoas nesse dia.</p>
                 )}

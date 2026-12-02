@@ -11,6 +11,7 @@ const MENSAGENS: Record<string, string> = {
   fechado: "As reservas para essa data estão encerradas.",
   data_passada: "Escolha uma data a partir de hoje.",
   cpf_duplicado: "Já existe uma reserva com esse CPF nessa data.",
+  dia_sem_atendimento: "O Gaita e Assado abre aos sábados, domingos e feriados com abertura especial. Escolha uma data disponível.",
 };
 
 function formatarData(iso: string) {
@@ -50,7 +51,20 @@ export async function POST(req: NextRequest) {
     return erro("Informe a idade de cada criança.");
 
   try {
-    const { data: r, error } = await supabaseServidor().rpc("criar_reserva", {
+    const db = supabaseServidor();
+    const { data: configuracao, error: erroConfiguracao } = await db
+      .from("configuracao_dia")
+      .select("abertura_especial,reservas_abertas")
+      .eq("data", data)
+      .maybeSingle();
+    if (erroConfiguracao) throw erroConfiguracao;
+
+    const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();
+    const fimDeSemana = diaSemana === 0 || diaSemana === 6;
+    if ((!fimDeSemana && configuracao?.abertura_especial !== true) || configuracao?.reservas_abertas === false)
+      return erro(MENSAGENS.dia_sem_atendimento, 409);
+
+    const { data: r, error } = await db.rpc("criar_reserva", {
       p_data: data,
       p_nome: nome,
       p_cpf: cpf,

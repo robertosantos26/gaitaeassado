@@ -205,7 +205,6 @@ export default function ReservarButton({
             ) : (
               <form onSubmit={enviar} noValidate>
                 <h2 id="t-reserva">Faça sua reserva</h2>
-                <p className="modal-sub">Leva menos de um minuto.</p>
 
                 <label>Nome completo
                   <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />

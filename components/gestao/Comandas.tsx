@@ -22,6 +22,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
   const [precos, setPrecos] = useState<Record<string, string>>({});
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<"aberta" | "paga">("aberta");
+  const [comandaExpandida, setComandaExpandida] = useState<string | null>(null);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState("");
 
@@ -104,24 +105,32 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     void acao({ acao: "cancelar_item", item_id: item.id, motivo }, `item-${item.id}`, `Cancelar este lançamento? A alteração ficará registrada.`);
   }
 
-  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas", "Consulte as contas, confira os lançamentos e encerre o pagamento no caixa."], mesas: ["SALÃO", "Mesas", "Cadastre as mesas e defina quais estão disponíveis."], bebidas: ["CARDÁPIO", "Bebidas", "Cadastre bebidas e defina os preços disponíveis aos garçons."], montagem: ["RESERVAS DO DIA", "Tamanho dos grupos", "Veja quantas reservas há por tamanho de grupo para organizar as mesas do seu jeito."] } as const;
+  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas"], mesas: ["SALÃO", "Mesas"], bebidas: ["CARDÁPIO", "Bebidas"], montagem: ["RESERVAS DO DIA", "Tamanho dos grupos"] } as const;
 
   return <main className={`g-main g-caixa-comandas ${aba === "montagem" ? "g-main-montagem" : ""}`}>
     <AbasGestao aba={aba} data={data} />
-    <section className="g-comandas-capa"><div><span className="g-comandas-kicker">{titulos[aba][0]}</span><h1>{titulos[aba][1]}</h1><p>{titulos[aba][2]}</p></div></section>
+    <section className="g-comandas-capa"><div><span className="g-comandas-kicker">{titulos[aba][0]}</span><h1>{titulos[aba][1]}</h1></div></section>
     {erro && <p className="g-erro" role="alert">{erro}</p>}
     {aba === "comandas" && <>
     <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar número ou mesa" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
     <section className="g-caixa-comanda-lista">
-      {!visiveis.length ? <p className="g-vazio">{filtro === "aberta" ? "Nenhuma comanda aberta." : "Nenhuma comanda paga encontrada."}</p> : visiveis.map((c) => <article className="g-caixa-comanda" key={c.id}>
-        <header><div><span className="g-comandas-kicker">{c.status === "aberta" ? "AGUARDANDO PAGAMENTO" : "PAGA"}</span><h2>Comanda #{c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>
-        <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
-        <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} da comanda #${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
-      </article>)}
+      {!visiveis.length ? <p className="g-vazio">{filtro === "aberta" ? "Nenhuma comanda aberta." : "Nenhuma comanda paga encontrada."}</p> : visiveis.map((c) => {
+         const detalhesAbertos = c.status === "aberta" || comandaExpandida === c.id;
+         return <article className={`g-caixa-comanda ${c.status === "paga" ? "paga" : ""} ${c.status === "paga" && detalhesAbertos ? "expandida" : ""}`} key={c.id}>
+           {c.status === "paga" ? <button type="button" className="g-caixa-comanda-resumo" aria-expanded={detalhesAbertos} aria-controls={`detalhes-comanda-${c.id}`} onClick={() => setComandaExpandida(detalhesAbertos ? null : c.id)}>
+             <span className="g-comanda-resumo-info"><span className="g-comandas-kicker">PAGA</span><strong>Comanda #{c.numero}</strong><small>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</small></span>
+             <span className="g-caixa-comanda-total">{dinheiro(total(c))}</span><span className="g-comanda-resumo-seta" aria-hidden="true">⌄</span>
+           </button> : <header><div><span className="g-comandas-kicker">AGUARDANDO PAGAMENTO</span><h2>Comanda #{c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>}
+           {detalhesAbertos && <div id={c.status === "paga" ? `detalhes-comanda-${c.id}` : undefined}>
+             <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
+             <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} da comanda #${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
+           </div>}
+         </article>;
+       })}
     </section>
     </>}
     {aba === "mesas" && <>
-    <section className="g-cardapio-gestao" id="mesas"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">SALÃO</span><h2>Mesas</h2><p>Ative somente as mesas disponíveis para abrir comandas.</p></div></div>
+    <section className="g-cardapio-gestao" id="mesas"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">SALÃO</span><h2>Mesas</h2></div></div>
       <form className="g-nova-mesa" onSubmit={criarMesa}><label>Adicionar mesa<input type="number" min={1} max={500} required placeholder="Número" value={novaMesa} onChange={(e) => setNovaMesa(e.target.value)} /></label><button className="g-btn g-btn-claro" disabled={!!ocupado}>{ocupado === "nova-mesa" ? "Adicionando…" : "Adicionar mesa"}</button></form>
       <div className="g-cardapio-tabela">{mesas.map((m) => <div className="g-produto-config g-mesa-config" key={m.numero}><div><b>Mesa {m.numero}</b><small>Número usado nas comandas</small></div><label>Nome<input value={m.nome} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, nome: e.target.value } : x))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={m.ativa} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, ativa: e.target.checked } : x))} />Ativa</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void acao({ acao: "mesa", numero: m.numero, nome: m.nome, ativa: m.ativa }, `mesa-${m.numero}`)}>{ocupado === `mesa-${m.numero}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>
@@ -136,12 +145,12 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
         <article><span>Crianças</span><strong>{plano.criancas}</strong></article>
       </div>
       <section className="g-montagem-bloco">
-        <div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">DISTRIBUIÇÃO DAS RESERVAS</span><h2>Quantidade por número de pessoas</h2><p>Este resumo mostra o tamanho das reservas; a definição e a montagem das mesas ficam com você.</p></div></div>
+        <div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">DISTRIBUIÇÃO DAS RESERVAS</span><h2>Quantidade por número de pessoas</h2></div></div>
         {plano.porTamanho.length ? <div className="g-montagem-tipos">{plano.porTamanho.map((grupo) => <article key={grupo.pessoas}><span className="g-montagem-icone">{grupo.pessoas}</span><div><strong>{grupo.reservas} {grupo.reservas === 1 ? "reserva" : "reservas"} de {grupo.pessoas} {grupo.pessoas === 1 ? "pessoa" : "pessoas"}</strong><small>{grupo.adultos} adultos · {grupo.criancas} crianças</small></div><b>{grupo.reservas * grupo.pessoas} <small>pessoas</small></b></article>)}</div> : <p className="g-vazio">Não há reservas confirmadas para esta data.</p>}
       </section>
     </section>}
     {aba === "bebidas" && <>
-    <section className="g-cardapio-gestao" id="cardapio"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">CARDÁPIO</span><h2>Bebidas e preços</h2><p>Defina o preço antes de liberar o item aos garçons.</p></div></div>
+    <section className="g-cardapio-gestao" id="cardapio"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">CARDÁPIO</span><h2>Bebidas e preços</h2></div></div>
       <form className="g-novo-produto" onSubmit={criarProduto}><label>Nova bebida<input required maxLength={80} placeholder="Nome da bebida" value={novoProduto.nome} onChange={(e) => setNovoProduto((x) => ({ ...x, nome: e.target.value }))} /></label><label>Categoria<input required maxLength={40} list="categorias-bebida" value={novoProduto.categoria} onChange={(e) => setNovoProduto((x) => ({ ...x, categoria: e.target.value }))} /><datalist id="categorias-bebida"><option>Sem álcool</option><option>Vinhos</option><option>Drinks</option></datalist></label><label>Preço (R$)<input required inputMode="decimal" placeholder="0,00" value={novoProduto.preco} onChange={(e) => setNovoProduto((x) => ({ ...x, preco: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><button className="g-btn g-btn-principal" disabled={!!ocupado}>{ocupado === "novo-produto" ? "Cadastrando…" : "Adicionar bebida"}</button></form>
       <div className="g-cardapio-tabela">{produtos.map((p) => <div className="g-produto-config" key={p.id}><div><b>{p.nome}</b><small>{p.categoria}</small></div><label>Preço (R$)<input inputMode="decimal" placeholder="0,00" value={precos[p.id] ?? ""} onChange={(e) => setPrecos((a) => ({ ...a, [p.id]: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={p.ativo} onChange={(e) => setProdutos((a) => a.map((x) => x.id === p.id ? { ...x, ativo: e.target.checked } : x))} />Disponível</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void salvarProduto(p)}>{ocupado === `produto-${p.id}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>

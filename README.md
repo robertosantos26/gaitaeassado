@@ -68,4 +68,16 @@ consulta pelo número ou mesa, pode cancelar um lançamento com motivo registrad
 pagamento. Nesta primeira versão, o número da comanda é digitado/buscado no caixa; QR individual
 fica como próxima etapa quando o formato da impressão/recibo estiver definido.
 
+## Avisos de novas reservas no celular
+
+O Gestão envia notificações push aos dispositivos autorizados. Para ativar:
+
+1. Gere um par de chaves VAPID uma única vez com `node scripts/gerar-vapid.cjs`.
+2. Execute `supabase/notificacoes-push.sql` no SQL Editor do Supabase.
+3. Cadastre `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` nas Environment Variables da Vercel e faça um novo deploy. O `VAPID_SUBJECT` deve ser um endereço de e-mail de contato (`mailto:`) ou URL do restaurante. Nunca compartilhe nem publique a chave privada.
+4. No celular, entre no `/gestao` e toque em **Ativar avisos**. No iPhone, primeiro adicione o Gestão à Tela de Início pelo Safari e abra pelo ícone; depois permita as notificações.
+
+Cada celular deve ativar os avisos separadamente. A reserva continua sendo salva normalmente se o serviço de push estiver indisponível.
+
+
 

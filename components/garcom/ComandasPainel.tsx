@@ -54,7 +54,7 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
   }
 
   return <main className="g-main g-mapa-mesas">
-    <section className="g-mapa-topo"><div><span className="g-garcom-sinal">SALÃO · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span><h1>Mesas e comandas</h1><p>Escolha uma mesa para abrir ou continuar uma conta.</p></div><label className="g-mapa-busca"><span className="sr-only">Buscar mesa ou comanda</span><input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="search" value={busca} onChange={(e) => setBusca(e.target.value.replace(/\D/g, ""))} placeholder="Nº da mesa ou comanda…" /></label></section>
+    <section className="g-mapa-topo"><div><span className="g-garcom-sinal">SALÃO · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span><h1>Mesas e comandas</h1></div><label className="g-mapa-busca"><span className="sr-only">Buscar mesa ou comanda</span><input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="search" value={busca} onChange={(e) => setBusca(e.target.value.replace(/\D/g, ""))} placeholder="Nº da mesa ou comanda…" /></label></section>
     {erro && !mesaAtual && <p className="g-erro" role="alert">{erro}</p>}
     {semPreco > 0 && <p className="g-comandas-alerta">{semPreco} bebida(s) sem preço configurado. Peça à gestão para atualizar o cardápio.</p>}
     <section className="g-mapa-secao"><div className="g-mapa-secao-titulo"><h2>Pedidos em andamento</h2><span>{ocupadas.length}</span><small>mesas</small></div>

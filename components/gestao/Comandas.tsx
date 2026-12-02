@@ -105,11 +105,11 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     void acao({ acao: "cancelar_item", item_id: item.id, motivo }, `item-${item.id}`, `Cancelar este lançamento? A alteração ficará registrada.`);
   }
 
-  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas"], mesas: ["SALÃO", "Mesas"], bebidas: ["CARDÁPIO", "Bebidas"], montagem: ["RESERVAS DO DIA", "Tamanho dos grupos"] } as const;
+  const titulos = { comandas: ["OPERAÇÃO DO SALÃO", "Comandas"], mesas: ["", "Mesas"], bebidas: ["", "Bebidas"], montagem: ["RESERVAS DO DIA", "Tamanho dos grupos"] } as const;
 
   return <main className={`g-main g-caixa-comandas ${aba === "montagem" ? "g-main-montagem" : ""}`}>
     <AbasGestao aba={aba} data={data} />
-    <section className="g-comandas-capa"><div><span className="g-comandas-kicker">{titulos[aba][0]}</span><h1>{titulos[aba][1]}</h1></div></section>
+    <section className="g-comandas-capa"><div>{titulos[aba][0] && <span className="g-comandas-kicker">{titulos[aba][0]}</span>}<h1>{titulos[aba][1]}</h1></div></section>
     {erro && <p className="g-erro" role="alert">{erro}</p>}
     {aba === "comandas" && <>
     <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar número ou mesa" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
@@ -130,7 +130,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     </section>
     </>}
     {aba === "mesas" && <>
-    <section className="g-cardapio-gestao" id="mesas"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">SALÃO</span><h2>Mesas</h2></div></div>
+    <section className="g-cardapio-gestao" id="mesas"><div className="g-cardapio-cabecalho"><div><h2>Mesas</h2></div></div>
       <form className="g-nova-mesa" onSubmit={criarMesa}><label>Adicionar mesa<input type="number" min={1} max={500} required placeholder="Número" value={novaMesa} onChange={(e) => setNovaMesa(e.target.value)} /></label><button className="g-btn g-btn-claro" disabled={!!ocupado}>{ocupado === "nova-mesa" ? "Adicionando…" : "Adicionar mesa"}</button></form>
       <div className="g-cardapio-tabela">{mesas.map((m) => <div className="g-produto-config g-mesa-config" key={m.numero}><div><b>Mesa {m.numero}</b><small>Número usado nas comandas</small></div><label>Nome<input value={m.nome} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, nome: e.target.value } : x))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={m.ativa} onChange={(e) => setMesas((a) => a.map((x) => x.numero === m.numero ? { ...x, ativa: e.target.checked } : x))} />Ativa</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void acao({ acao: "mesa", numero: m.numero, nome: m.nome, ativa: m.ativa }, `mesa-${m.numero}`)}>{ocupado === `mesa-${m.numero}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>
@@ -150,7 +150,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
       </section>
     </section>}
     {aba === "bebidas" && <>
-    <section className="g-cardapio-gestao" id="cardapio"><div className="g-cardapio-cabecalho"><div><span className="g-comandas-kicker">CARDÁPIO</span><h2>Bebidas e preços</h2></div></div>
+    <section className="g-cardapio-gestao" id="cardapio"><div className="g-cardapio-cabecalho"><div><h2>Bebidas e preços</h2></div></div>
       <form className="g-novo-produto" onSubmit={criarProduto}><label>Nova bebida<input required maxLength={80} placeholder="Nome da bebida" value={novoProduto.nome} onChange={(e) => setNovoProduto((x) => ({ ...x, nome: e.target.value }))} /></label><label>Categoria<input required maxLength={40} list="categorias-bebida" value={novoProduto.categoria} onChange={(e) => setNovoProduto((x) => ({ ...x, categoria: e.target.value }))} /><datalist id="categorias-bebida"><option>Sem álcool</option><option>Vinhos</option><option>Drinks</option></datalist></label><label>Preço (R$)<input required inputMode="decimal" placeholder="0,00" value={novoProduto.preco} onChange={(e) => setNovoProduto((x) => ({ ...x, preco: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><button className="g-btn g-btn-principal" disabled={!!ocupado}>{ocupado === "novo-produto" ? "Cadastrando…" : "Adicionar bebida"}</button></form>
       <div className="g-cardapio-tabela">{produtos.map((p) => <div className="g-produto-config" key={p.id}><div><b>{p.nome}</b><small>{p.categoria}</small></div><label>Preço (R$)<input inputMode="decimal" placeholder="0,00" value={precos[p.id] ?? ""} onChange={(e) => setPrecos((a) => ({ ...a, [p.id]: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={p.ativo} onChange={(e) => setProdutos((a) => a.map((x) => x.id === p.id ? { ...x, ativo: e.target.checked } : x))} />Disponível</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void salvarProduto(p)}>{ocupado === `produto-${p.id}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>

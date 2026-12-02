@@ -111,6 +111,9 @@
 .g-comandas-main, .g-caixa-comandas { max-width: 1180px; }
 .g-comandas-capa { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; padding: .3rem 0 .6rem; }
 .g-comandas-capa h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .3rem 0 .55rem; }
+.g-comandas-total-turno { display: grid; gap: .12rem; min-width: 176px; padding: .7rem 1rem; background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; text-align: right; }
+.g-comandas-total-turno span { color: var(--suave); font: 600 .78rem var(--f-titulo); }
+.g-comandas-total-turno strong { color: var(--brasa-esc); font: 800 1.45rem/1.15 var(--f-titulo); white-space: nowrap; }
 .g-comandas-capa p, .g-comandas-card-top p, .g-cardapio-cabecalho p { color: var(--suave); }
 .g-garcom-root .g-comandas-capa h1 { color: #efddb5; }
 .g-garcom-root .g-comandas-capa p { color: #c2b69f; }
@@ -326,6 +329,7 @@
   .g-mesas-grade { grid-template-columns: repeat(4,minmax(55px,1fr)); }
   .g-garcom-nav { margin-left: auto; }
   .g-comandas-capa { align-items: start; flex-direction: column; }
+  .g-comandas-total-turno { min-width: 0; padding: .55rem .8rem; text-align: left; }
   .g-comandas-total { text-align: left; }
   .g-garcom-topo-legenda { display: none; }
   .g-comandas-filtros { align-items: stretch; flex-direction: column; }

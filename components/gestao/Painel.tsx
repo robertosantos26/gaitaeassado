@@ -41,12 +41,14 @@ function linkWa(t: string) {
 const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`;
 
 export default function Painel({
-  data, hoje, capacidade, aberto, codigo, reservas, aba,
+  data, hoje, capacidade, aberto, aberturaEspecial, codigo, reservas, aba,
 }: {
-  data: string; hoje: string; capacidade: number; aberto: boolean;
+  data: string; hoje: string; capacidade: number; aberto: boolean; aberturaEspecial: boolean;
   codigo: string | null; reservas: Reserva[]; aba: string;
 }) {
   const router = useRouter();
+  const diaSemana = new Date(`${data}T12:00:00.000Z`).getUTCDay();
+  const fimDeSemana = diaSemana === 0 || diaSemana === 6;
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<"todas" | Status>("todas");
   const [cap, setCap] = useState(String(capacidade));
@@ -150,14 +152,33 @@ export default function Painel({
               onClick={() => chamar("/api/gestao/dia", "POST", { data, capacidade: Number(cap) })}>Salvar</button>
           </div>
         </div>
-        <div className="g-caixa">
-          <h2>Reservas online</h2>
-          <p className={aberto ? "g-ok" : "g-alerta"}>{aberto ? "Abertas para esta data" : "Fechadas para esta data"}</p>
-          <button className="g-btn g-btn-claro" disabled={ocupado}
-            onClick={() => chamar("/api/gestao/dia", "POST", { data, reservas_abertas: !aberto })}>
-            {aberto ? "Fechar reservas" : "Reabrir reservas"}
-          </button>
-        </div>
+        {!fimDeSemana ? (
+          <div className="g-caixa">
+            <h2>Feriado ou abertura especial</h2>
+            <p className={aberturaEspecial && aberto ? "g-ok" : "g-alerta"}>
+              {aberturaEspecial ? (aberto ? "Reservas liberadas para esta data." : "Abertura especial ativada, reservas fechadas.") : "Ative esta data para receber reservas em um feriado."}
+            </p>
+            <div className="g-acoes">
+              {aberturaEspecial && <button className="g-btn g-btn-claro" disabled={ocupado}
+                onClick={() => chamar("/api/gestao/dia", "POST", { data, reservas_abertas: !aberto })}>
+                {aberto ? "Fechar reservas" : "Reabrir reservas"}
+              </button>}
+              <button className={aberturaEspecial ? "g-btn g-btn-claro" : "g-btn g-btn-principal"} disabled={ocupado}
+                onClick={() => chamar("/api/gestao/dia", "POST", aberturaEspecial ? { data, abertura_especial: false } : { data, abertura_especial: true, reservas_abertas: true })}>
+                {aberturaEspecial ? "Desativar abertura especial" : "Ativar feriado"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="g-caixa">
+            <h2>Reservas online</h2>
+            <p className={aberto ? "g-ok" : "g-alerta"}>{aberto ? "Abertas para esta data" : "Fechadas para esta data"}</p>
+            <button className="g-btn g-btn-claro" disabled={ocupado}
+              onClick={() => chamar("/api/gestao/dia", "POST", { data, reservas_abertas: !aberto })}>
+              {aberto ? "Fechar reservas" : "Reabrir reservas"}
+            </button>
+          </div>
+        )}
         <div className="g-caixa">
           <h2>Código dos garçons</h2>
           <p className="g-codigo">{codigo ?? "----"}</p>

@@ -52,14 +52,17 @@ export async function POST(req: NextRequest) {
 
   try {
     const db = supabaseServidor();
-    let { data: configuracao, error: erroConfiguracao } = await db
+    const consultaConfiguracao = await db
       .from("configuracao_dia")
       .select("abertura_especial,reservas_abertas")
       .eq("data", data)
       .maybeSingle();
+    let configuracao: { abertura_especial?: boolean | null; reservas_abertas?: boolean | null } | null =
+      consultaConfiguracao.data as { abertura_especial?: boolean | null; reservas_abertas?: boolean | null } | null;
+    let erroConfiguracao = consultaConfiguracao.error;
     if (erroConfiguracao && /abertura_especial|schema cache/i.test(erroConfiguracao.message ?? "")) {
       const fallback = await db.from("configuracao_dia").select("reservas_abertas").eq("data", data).maybeSingle();
-      configuracao = fallback.data;
+      configuracao = fallback.data as typeof configuracao;
       erroConfiguracao = fallback.error;
     }
     if (erroConfiguracao) throw erroConfiguracao;

@@ -40,7 +40,7 @@ export default function Home() {
         </section>
 
         <section className="historia" id="historia">
-          <Reveal className="historia-corpo">
+          <Reveal className="historia-corpo historia-corpo-mobile">
             <h2 className="mask"><span>Carne boa pede fogo e tempo.</span></h2>
             <p>
               Aqui a costela vai para o fogo de chão e fica o tempo que precisar. Sem atalho e sem
@@ -50,6 +50,16 @@ export default function Home() {
               Quando está no ponto, ela vai direto para a sua mesa. O garçom corta na hora, no seu
               prato, ainda soltando fumaça.
             </p>
+          </Reveal>
+          <Reveal className="historia-corpo historia-corpo-desktop">
+            <h2 className="mask"><span>Cardápio da experiência</span></h2>
+            <div className="historia-menu">
+              <p><strong>Entrada</strong><span>Linguiça campeira e pão colonial.</span></p>
+              <p><strong>Cortes na brasa</strong><span>Bife de chorizo, frango no espeto, panceta de porco, costelão e paleta de cordeiro.</span></p>
+              <p><strong>Acompanhamentos</strong><span>Arroz carreteiro, maionese, legumes na brasa e salada verde.</span></p>
+              <p><strong>Sobremesa e café</strong><span>Abacaxi grelhado, quitutes e café de cambona.</span></p>
+              <small>Cortes escolhidos a dedo pelo Jeve, com procedência e embalados a vácuo.</small>
+            </div>
           </Reveal>
           <div className="mosaico">
             <Reveal className="mosaico-item">
@@ -114,10 +124,6 @@ export default function Home() {
               Aos sábados, domingos e feriados, recebemos um número limitado de pessoas para um
               encontro ao ar livre, com tudo servido à mesa e música gaúcha ao vivo.
             </p>
-            <p className="experiencia-desktop-valores">
-              Consulte os valores pelo <a href={`https://wa.me/${site.telefoneLink.replace("+", "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
-              {site.instagram && <> ou pelo <a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a></>}.
-            </p>
           </div>
           <div className="experiencia-desktop-detalhes">
             <div className="experiencia-desktop-ritmo">
@@ -131,27 +137,6 @@ export default function Home() {
                 <strong>Para quem vem com crianças</strong>
                 <span>Temos espaço aberto para brincar, balanços e mesinha para desenhar. Às 12h30, cada criança pode preparar seu próprio espetinho.</span>
               </aside>
-            </div>
-            <div className="experiencia-desktop-cardapio">
-              <h3>Cardápio da experiência</h3>
-              <div className="experiencia-desktop-itens">
-                <article>
-                  <h4>Cortes na brasa</h4>
-                  <p>Bife de chorizo, frango no espeto, panceta de porco, costelão e paleta de cordeiro.</p>
-                </article>
-                <article>
-                  <h4>Acompanhamentos</h4>
-                  <p>Arroz carreteiro, maionese, legumes na brasa e salada verde.</p>
-                </article>
-                <article>
-                  <h4>Para encerrar</h4>
-                  <p>Abacaxi grelhado, quitutes e café de cambona.</p>
-                </article>
-                <article>
-                  <h4>Escolha do assador</h4>
-                  <p>Os cortes são escolhidos a dedo pelo Jeve, têm procedência e são embalados a vácuo.</p>
-                </article>
-              </div>
             </div>
           </div>
         </section>

@@ -112,6 +112,11 @@ a { color: inherit; }
 /* A casa: texto + mosaico de fotos */
 .historia { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 4.5rem); }
 .historia-corpo { display: grid; gap: 1.25rem; max-width: 33rem; }
+.historia-corpo-desktop { display: none; }
+.historia-menu { display: grid; gap: .7rem; }
+.historia-menu p { display: grid; gap: .1rem; font-size: 1rem; line-height: 1.45; }
+.historia-menu strong { color: var(--brasa); font: 700 .86rem var(--f-titulo); letter-spacing: .035em; }
+.historia-menu small { color: rgba(244,233,207,.68); font-size: .88rem; line-height: 1.4; }
 .historia h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); color: var(--creme); margin-bottom: .6rem; }
 @media (max-width: 900px) { .historia { grid-template-columns: 1fr; } }
 /* Faixa com foto de página inteira */
@@ -233,12 +238,12 @@ a { color: inherit; }
   }
   .hero-texto {
     position: absolute; z-index: 4; inset: auto 0 clamp(4.5rem, 8vh, 6rem);
-    align-items: center; text-align: center; gap: 1rem; padding: 0 2rem;
+    align-items: center; text-align: center; gap: 1rem; padding: 0 2rem; transform: translateY(26px);
   }
   .hero-texto::before { inset: -12% 18% -8%; opacity: .55; }
   .hero h1 { width: 100%; font-size: clamp(2.6rem, 4.5vw, 4.8rem); }
   .hero-titulo-conteudo { width: 100%; max-width: 78rem; margin-inline: auto; gap: .12em; }
-  .hero-titulo-primeira { text-align: center; }
+  .hero-titulo-primeira { width: min(100%, 48rem); margin-inline: auto; text-align: center; font-size: .86em; }
   .hero-titulo-duplo {
     display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
     width: min(100%, 48rem); margin-inline: auto;
@@ -262,9 +267,10 @@ a { color: inherit; }
   .experiencia-desktop-intro { display: grid; gap: 1rem; max-width: 52rem; }
   .experiencia-desktop-intro h2 { color: var(--creme); font-size: clamp(2.4rem, 4vw, 3.6rem); }
   .experiencia-desktop-intro > p { max-width: 47rem; color: rgba(244,233,207,.82); font-size: 1.2rem; }
-  .experiencia-desktop-intro > .experiencia-desktop-valores { font-size: 1rem; }
-  .experiencia-desktop-valores a { color: var(--creme); text-decoration-color: var(--brasa); text-underline-offset: .22em; }
-  .experiencia-desktop-detalhes { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .historia-corpo-mobile { display: none; }
+  .historia-corpo-desktop { display: grid; }
+  .experiencia-desktop-detalhes { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .experiencia-desktop-ritmo { max-width: 60rem; }
   .experiencia-desktop-ritmo, .experiencia-desktop-cardapio { display: grid; gap: 1.3rem; }
   .experiencia-desktop-detalhes h3 { color: var(--creme); font-size: 1.55rem; }
   .experiencia-desktop-ritmo > p, .experiencia-desktop-itens p { color: rgba(244,233,207,.8); }

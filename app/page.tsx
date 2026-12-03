@@ -30,6 +30,7 @@ export default function Home() {
           </div>
           <div className="hero-foto">
             <HeroVideo
+              desktopSrc="/videos/gaita-assado-home-desktop.mp4"
               faixas={[
                 { src: "/videos/gaita-assado-experiencia.mp4", poster: "/images/carne-cortando-poster.jpg", legenda: "Carne sendo cortada à mesa no Gaita e Assado" },
                 { src: "/videos/musicos-ao-vivo.mp4", poster: "/images/musicos-ao-vivo-poster.jpg", legenda: "Músicos tocando música gaúcha ao vivo no Gaita e Assado" },
@@ -102,6 +103,56 @@ export default function Home() {
             <figure className="musica-foto musica-foto-musicos">
               <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={673} height={1024} sizes="(max-width: 760px) 100vw, 34vw" />
             </figure>
+          </div>
+        </section>
+
+        <section className="experiencia-desktop" aria-labelledby="experiencia-titulo">
+          <div className="experiencia-desktop-intro">
+            <span className="musica-selo">FOGO, MÚSICA E TRADIÇÃO</span>
+            <h2 id="experiencia-titulo">A experiência gaúcha raiz</h2>
+            <p>
+              Aos sábados, domingos e feriados, recebemos um número limitado de pessoas para um
+              encontro ao ar livre, com tudo servido à mesa e música gaúcha ao vivo.
+            </p>
+            <p className="experiencia-desktop-valores">
+              Consulte os valores pelo <a href={`https://wa.me/${site.telefoneLink.replace("+", "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
+              {site.instagram && <> ou pelo <a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a></>}.
+            </p>
+          </div>
+          <div className="experiencia-desktop-detalhes">
+            <div className="experiencia-desktop-ritmo">
+              <h3>Um encontro de cerca de 3 horas</h3>
+              <p>
+                A experiência começa às 12h30 com linguiça campeira e pão colonial. Às 13h,
+                começa a música ao vivo e o restante do cardápio chega à mesa. Para finalizar,
+                servimos abacaxi grelhado.
+              </p>
+              <aside>
+                <strong>Para quem vem com crianças</strong>
+                <span>Temos espaço aberto para brincar, balanços e mesinha para desenhar. Às 12h30, cada criança pode preparar seu próprio espetinho.</span>
+              </aside>
+            </div>
+            <div className="experiencia-desktop-cardapio">
+              <h3>Cardápio da experiência</h3>
+              <div className="experiencia-desktop-itens">
+                <article>
+                  <h4>Cortes na brasa</h4>
+                  <p>Bife de chorizo, frango no espeto, panceta de porco, costelão e paleta de cordeiro.</p>
+                </article>
+                <article>
+                  <h4>Acompanhamentos</h4>
+                  <p>Arroz carreteiro, maionese, legumes na brasa e salada verde.</p>
+                </article>
+                <article>
+                  <h4>Para encerrar</h4>
+                  <p>Abacaxi grelhado, quitutes e café de cambona.</p>
+                </article>
+                <article>
+                  <h4>Escolha do assador</h4>
+                  <p>Os cortes são escolhidos a dedo pelo Jeve, têm procedência e são embalados a vácuo.</p>
+                </article>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -200,4 +251,5 @@ export default function Home() {
     </>
   );
 }
+
 

@@ -4,14 +4,23 @@ import { useEffect, useRef, useState } from "react";
 
 type Faixa = { src: string; poster: string; legenda: string };
 
-// Toca os vídeos em sequência (um após o outro) e volta ao primeiro, em loop.
-// Os dois ficam empilhados e trocam com uma transição suave, sem tela preta no meio.
-export default function HeroVideo({ faixas }: { faixas: Faixa[] }) {
+// Em telas largas, usa o novo vídeo em loop; no celular mantém a sequência atual.
+export default function HeroVideo({ faixas, desktopSrc }: { faixas: Faixa[]; desktopSrc: string }) {
   const [ativo, setAtivo] = useState(0);
+  const [desktop, setDesktop] = useState(false);
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
+  const desktopRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    const video = refs.current[ativo];
+    const consulta = window.matchMedia("(min-width: 901px)");
+    const atualizar = () => setDesktop(consulta.matches);
+    atualizar();
+    consulta.addEventListener("change", atualizar);
+    return () => consulta.removeEventListener("change", atualizar);
+  }, []);
+
+  useEffect(() => {
+    const video = desktop ? desktopRef.current : refs.current[ativo];
     if (!video) return;
     video.muted = true;
     video.defaultMuted = true;
@@ -27,38 +36,55 @@ export default function HeroVideo({ faixas }: { faixas: Faixa[] }) {
       video.removeEventListener("canplay", tentarIniciar);
       document.removeEventListener("visibilitychange", tentarIniciar);
     };
-  }, [ativo]);
+  }, [desktop, ativo]);
 
   function proximo(i: number) {
     const n = (i + 1) % faixas.length;
-    const v = refs.current[n];
-    if (v) {
-      v.currentTime = 0;
-      v.play().catch(() => {});
+    const video = refs.current[n];
+    if (video) {
+      video.currentTime = 0;
+      void video.play().catch(() => undefined);
     }
     setAtivo(n);
   }
 
+  if (desktop) {
+    return (
+      <video
+        ref={desktopRef}
+        className="hero-video hero-video-ativo hero-video-desktop"
+        autoPlay
+        loop
+        muted
+        playsInline
+        controls={false}
+        preload="auto"
+        poster={faixas[0]?.poster}
+        aria-label="Gaita e Assado, experiência gaúcha no fogo de chão"
+      >
+        <source src={desktopSrc} type="video/mp4" />
+      </video>
+    );
+  }
+
   return (
     <>
-      {faixas.map((f, i) => (
+      {faixas.map((faixa, i) => (
         <video
-          key={f.src}
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
+          key={faixa.src}
+          ref={(el) => { refs.current[i] = el; }}
           className={`hero-video ${ativo === i ? "hero-video-ativo" : ""}`}
           autoPlay={i === 0}
           muted
           playsInline
           controls={false}
           preload={i === 0 ? "auto" : "metadata"}
-          poster={f.poster}
-          aria-label={f.legenda}
+          poster={faixa.poster}
+          aria-label={faixa.legenda}
           aria-hidden={ativo !== i}
           onEnded={() => ativo === i && proximo(i)}
         >
-          <source src={f.src} type="video/mp4" />
+          <source src={faixa.src} type="video/mp4" />
         </video>
       ))}
     </>

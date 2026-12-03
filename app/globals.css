@@ -134,6 +134,7 @@ a { color: inherit; }
 .musica-selo { color: var(--brasa); font: 700 .78rem var(--f-titulo); letter-spacing: .15em; }
 .musica h2 { color: var(--creme); font-size: clamp(1.9rem,3.5vw,3.1rem); }
 .musica-intro p { color: rgba(244,233,207,.82); }
+.musica-experiencia-desktop { display: none; }
 .musica-galeria { display: grid; grid-template-columns: 1.35fr .8fr; gap: 1rem; align-items: center; }
 .musica-foto { position: relative; margin: 0; overflow: hidden; background: var(--carvao-2); border: 1px solid rgba(239,221,181,.14); }
 .musica-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
@@ -228,8 +229,7 @@ a { color: inherit; }
 @media (max-width: 1000px) { .br-lg { display: none; } .hero h1 { font-size: clamp(1.9rem, 6.4vw, 2.8rem); } }
 .hero .mask { padding-top: .18em; margin-top: -.18em; }
 
-/* Conteúdo e transição novos apenas no computador; mobile preserva a apresentação atual. */
-.experiencia-desktop { display: none; }
+/* Transição e texto expandido aparecem apenas no computador. */
 @media (min-width: 901px) {
   .hero { display: block; height: 100svh; min-height: 640px; overflow: hidden; }
   .hero-foto { position: absolute; z-index: 0; inset: 0; min-height: 0; }
@@ -243,13 +243,14 @@ a { color: inherit; }
   .hero-texto::before { inset: -12% 18% -8%; opacity: .55; }
   .hero h1 { width: 100%; font-size: clamp(2.6rem, 4.5vw, 4.8rem); }
   .hero-titulo-conteudo { width: 100%; max-width: 78rem; margin-inline: auto; gap: .12em; }
-  .hero-titulo-primeira { width: min(100%, 48rem); margin-inline: auto; text-align: center; font-size: .86em; }
+  .hero-titulo-primeira { position: relative; left: -8px; width: min(100%, 48rem); margin-inline: auto; text-align: center; white-space: nowrap; font-size: .84em; }
   .hero-titulo-duplo {
     display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
     width: min(100%, 48rem); margin-inline: auto;
   }
   .hero-titulo-frases { padding-right: 0; font-size: 1.12em; line-height: 1.03; text-align: left; }
-  .hero-titulo-frases > span:first-child { font-size: 1.06em; }
+  .hero-titulo-frases > span:first-child { font-size: 1.14em; }
+  .hero-titulo-frases > span:last-child { font-size: calc(1em + 2px); }
   .hero-titulo-simbolo { position: static; width: 1.85em; height: 2.5em; margin-left: .22em; }
   .hero-sub { max-width: 48rem; margin-inline: auto; font-size: clamp(1.05rem, 1.35vw, 1.25rem); text-shadow: 0 2px 14px rgba(0,0,0,.8); }
   .hero-acoes { justify-content: center; }
@@ -259,26 +260,14 @@ a { color: inherit; }
     background: linear-gradient(180deg, rgba(20,16,13,0) 0%, rgba(20,16,13,.45) 55%, var(--carvao) 100%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
   }
-  .experiencia-desktop {
-    display: grid; gap: 2.5rem; padding: clamp(4.5rem, 7vw, 7rem) clamp(2rem, 6vw, 6rem);
-    background: linear-gradient(135deg, #211a14, #17120f 74%);
-    border-top: 1px solid rgba(239,221,181,.1); border-bottom: 1px solid rgba(239,221,181,.1);
-  }
-  .experiencia-desktop-intro { display: grid; gap: 1rem; max-width: 52rem; }
-  .experiencia-desktop-intro h2 { color: var(--creme); font-size: clamp(2.4rem, 4vw, 3.6rem); }
-  .experiencia-desktop-intro > p { max-width: 47rem; color: rgba(244,233,207,.82); font-size: 1.2rem; }
   .historia-corpo-mobile { display: none; }
   .historia-corpo-desktop { display: grid; }
-  .experiencia-desktop-detalhes { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
-  .experiencia-desktop-ritmo { max-width: 60rem; }
-  .experiencia-desktop-ritmo, .experiencia-desktop-cardapio { display: grid; gap: 1.3rem; }
-  .experiencia-desktop-detalhes h3 { color: var(--creme); font-size: 1.55rem; }
-  .experiencia-desktop-ritmo > p, .experiencia-desktop-itens p { color: rgba(244,233,207,.8); }
-  .experiencia-desktop-ritmo aside { display: grid; gap: .35rem; padding: 1.1rem 1.25rem; border-left: 2px solid var(--brasa); background: rgba(255,255,255,.035); }
-  .experiencia-desktop-ritmo aside strong, .experiencia-desktop-itens h4 { color: var(--creme); font-family: var(--f-titulo); font-size: 1.03rem; }
-  .experiencia-desktop-ritmo aside span { color: rgba(244,233,207,.78); }
-  .experiencia-desktop-itens { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem 1.75rem; }
-  .experiencia-desktop-itens article { display: grid; align-content: start; gap: .45rem; padding-top: .8rem; border-top: 1px solid rgba(239,221,181,.2); }
+  .musica-descricao-mobile { display: none; }
+  .musica-experiencia-desktop { display: grid; gap: .9rem; }
+  .musica-experiencia-desktop h3 { color: var(--creme); font-size: 1.15rem; }
+  .musica-experiencia-desktop aside { display: grid; gap: .3rem; padding: .8rem 1rem; border-left: 2px solid var(--brasa); background: rgba(255,255,255,.035); }
+  .musica-experiencia-desktop aside strong { color: var(--creme); font-family: var(--f-titulo); font-size: .95rem; }
+  .musica-experiencia-desktop aside p { font-size: .98rem; }
 }
 
 /* Faixa do cordeiro no celular: mostra a foto inteira, sem cortar o rapaz */

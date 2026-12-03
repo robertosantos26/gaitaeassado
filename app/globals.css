@@ -112,7 +112,6 @@ a { color: inherit; }
 /* A casa: texto + mosaico de fotos */
 .historia { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 4.5rem); }
 .historia-corpo { display: grid; gap: 1.25rem; max-width: 33rem; }
-.historia-corpo-desktop { display: none; }
 .historia-menu { display: grid; gap: .7rem; }
 .historia-menu p { display: grid; gap: .1rem; font-size: 1rem; line-height: 1.45; }
 .historia-menu strong { color: var(--brasa); font: 700 .86rem var(--f-titulo); letter-spacing: .035em; }
@@ -134,7 +133,11 @@ a { color: inherit; }
 .musica-selo { color: var(--brasa); font: 700 .78rem var(--f-titulo); letter-spacing: .15em; }
 .musica h2 { color: var(--creme); font-size: clamp(1.9rem,3.5vw,3.1rem); }
 .musica-intro p { color: rgba(244,233,207,.82); }
-.musica-experiencia-desktop { display: none; }
+.musica-experiencia { display: grid; gap: .9rem; }
+.musica-experiencia h3 { color: var(--creme); font-size: 1.15rem; }
+.musica-experiencia aside { display: grid; gap: .3rem; padding: .8rem 1rem; border-left: 2px solid var(--brasa); background: rgba(255,255,255,.035); }
+.musica-experiencia aside strong { color: var(--creme); font-family: var(--f-titulo); font-size: .95rem; }
+.musica-experiencia aside p { font-size: .98rem; }
 .musica-galeria { display: grid; grid-template-columns: 1.35fr .8fr; gap: 1rem; align-items: center; }
 .musica-foto { position: relative; margin: 0; overflow: hidden; background: var(--carvao-2); border: 1px solid rgba(239,221,181,.14); }
 .musica-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--suave); }
@@ -260,14 +263,6 @@ a { color: inherit; }
     background: linear-gradient(180deg, rgba(20,16,13,0) 0%, rgba(20,16,13,.45) 55%, var(--carvao) 100%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
   }
-  .historia-corpo-mobile { display: none; }
-  .historia-corpo-desktop { display: grid; }
-  .musica-descricao-mobile { display: none; }
-  .musica-experiencia-desktop { display: grid; gap: .9rem; }
-  .musica-experiencia-desktop h3 { color: var(--creme); font-size: 1.15rem; }
-  .musica-experiencia-desktop aside { display: grid; gap: .3rem; padding: .8rem 1rem; border-left: 2px solid var(--brasa); background: rgba(255,255,255,.035); }
-  .musica-experiencia-desktop aside strong { color: var(--creme); font-family: var(--f-titulo); font-size: .95rem; }
-  .musica-experiencia-desktop aside p { font-size: .98rem; }
 }
 
 /* Faixa do cordeiro no celular: mostra a foto inteira, sem cortar o rapaz */

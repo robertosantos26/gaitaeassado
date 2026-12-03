@@ -40,18 +40,7 @@ export default function Home() {
         </section>
 
         <section className="historia" id="historia">
-          <Reveal className="historia-corpo historia-corpo-mobile">
-            <h2 className="mask"><span>Carne boa pede fogo e tempo.</span></h2>
-            <p>
-              Aqui a costela vai para o fogo de chão e fica o tempo que precisar. Sem atalho e sem
-              pressa: espeto fincado, brasa viva e alguém de olho em cada peça.
-            </p>
-            <p>
-              Quando está no ponto, ela vai direto para a sua mesa. O garçom corta na hora, no seu
-              prato, ainda soltando fumaça.
-            </p>
-          </Reveal>
-          <Reveal className="historia-corpo historia-corpo-desktop">
+          <Reveal className="historia-corpo">
             <h2 className="mask"><span>Um delicioso cardápio para sua experiência</span></h2>
             <div className="historia-menu">
               <p><strong>Entrada</strong><span>Linguiça campeira e pão colonial.</span></p>
@@ -104,8 +93,7 @@ export default function Home() {
           <Reveal className="musica-intro">
             <span className="musica-selo">TRADIÇÃO GAÚCHA AO VIVO</span>
             <h2 className="mask"><span>Uma experiência que se ouve, se vê e se prova.</span></h2>
-            <p className="musica-descricao-mobile">Enquanto a carne assa no fogo de chão, a música tradicional gaúcha ao vivo dá o tom do nosso encontro.</p>
-            <div className="musica-experiencia-desktop">
+            <div className="musica-experiencia">
               <p>
                 Aos sábados, domingos e feriados, recebemos um número limitado de pessoas para um
                 encontro ao ar livre, com tudo servido à mesa e música gaúcha ao vivo.

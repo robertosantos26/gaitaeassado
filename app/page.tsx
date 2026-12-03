@@ -104,29 +104,12 @@ export default function Home() {
           <Reveal className="musica-intro">
             <span className="musica-selo">TRADIÇÃO GAÚCHA AO VIVO</span>
             <h2 className="mask"><span>Uma experiência que se ouve, se vê e se prova.</span></h2>
-            <p>Enquanto a carne assa no fogo de chão, a música tradicional gaúcha ao vivo dá o tom do nosso encontro.</p>
-          </Reveal>
-          <div className="musica-galeria">
-            <figure className="musica-foto musica-foto-banda">
-              <Image src="/images/musica-gaucha-ao-vivo.png" alt="Músicos gaúchos tocando violão, bumbo e gaita ao vivo no restaurante" width={589} height={611} sizes="(max-width: 760px) 100vw, 58vw" />
-            </figure>
-            <figure className="musica-foto musica-foto-musicos">
-              <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={673} height={1024} sizes="(max-width: 760px) 100vw, 34vw" />
-            </figure>
-          </div>
-        </section>
-
-        <section className="experiencia-desktop" aria-labelledby="experiencia-titulo">
-          <div className="experiencia-desktop-intro">
-            <span className="musica-selo">FOGO, MÚSICA E TRADIÇÃO</span>
-            <h2 id="experiencia-titulo">A experiência gaúcha raiz</h2>
-            <p>
-              Aos sábados, domingos e feriados, recebemos um número limitado de pessoas para um
-              encontro ao ar livre, com tudo servido à mesa e música gaúcha ao vivo.
-            </p>
-          </div>
-          <div className="experiencia-desktop-detalhes">
-            <div className="experiencia-desktop-ritmo">
+            <p className="musica-descricao-mobile">Enquanto a carne assa no fogo de chão, a música tradicional gaúcha ao vivo dá o tom do nosso encontro.</p>
+            <div className="musica-experiencia-desktop">
+              <p>
+                Aos sábados, domingos e feriados, recebemos um número limitado de pessoas para um
+                encontro ao ar livre, com tudo servido à mesa e música gaúcha ao vivo.
+              </p>
               <h3>Um encontro de cerca de 3 horas</h3>
               <p>
                 A experiência começa às 12h30 com linguiça campeira e pão colonial. Às 13h,
@@ -135,9 +118,17 @@ export default function Home() {
               </p>
               <aside>
                 <strong>Para quem vem com crianças</strong>
-                <span>Temos espaço aberto para brincar, balanços e mesinha para desenhar. Às 12h30, cada criança pode preparar seu próprio espetinho.</span>
+                <p>Temos espaço aberto para brincar, balanços e mesinha para desenhar. Às 12h30, cada criança pode preparar seu próprio espetinho.</p>
               </aside>
             </div>
+          </Reveal>
+          <div className="musica-galeria">
+            <figure className="musica-foto musica-foto-banda">
+              <Image src="/images/musica-gaucha-ao-vivo.png" alt="Músicos gaúchos tocando violão, bumbo e gaita ao vivo no restaurante" width={589} height={611} sizes="(max-width: 760px) 100vw, 58vw" />
+            </figure>
+            <figure className="musica-foto musica-foto-musicos">
+              <Image src="/images/musicos-gaita-assado.png" alt="Trio de músicos gaúchos com violão e gaitas" width={673} height={1024} sizes="(max-width: 760px) 100vw, 34vw" />
+            </figure>
           </div>
         </section>
 

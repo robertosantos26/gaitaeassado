@@ -243,13 +243,13 @@ a { color: inherit; }
   .hero-texto::before { inset: -12% 18% -8%; opacity: .55; }
   .hero h1 { width: 100%; font-size: clamp(2.6rem, 4.5vw, 4.8rem); }
   .hero-titulo-conteudo { width: 100%; max-width: 78rem; margin-inline: auto; gap: .12em; }
-  .hero-titulo-primeira { width: min(100%, 48rem); margin-inline: auto; text-align: center; white-space: nowrap; font-size: .78em; }
+  .hero-titulo-primeira { width: min(100%, 48rem); margin-inline: auto; text-align: center; white-space: nowrap; font-size: .84em; }
   .hero-titulo-duplo {
     display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
     width: min(100%, 48rem); margin-inline: auto;
   }
   .hero-titulo-frases { padding-right: 0; font-size: 1.12em; line-height: 1.03; text-align: left; }
-  .hero-titulo-frases > span:first-child { font-size: 1.06em; }
+  .hero-titulo-frases > span:first-child { font-size: 1.14em; }
   .hero-titulo-simbolo { position: static; width: 1.85em; height: 2.5em; margin-left: .22em; }
   .hero-sub { max-width: 48rem; margin-inline: auto; font-size: clamp(1.05rem, 1.35vw, 1.25rem); text-shadow: 0 2px 14px rgba(0,0,0,.8); }
   .hero-acoes { justify-content: center; }

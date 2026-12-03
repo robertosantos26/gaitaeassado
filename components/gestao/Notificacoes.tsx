@@ -20,10 +20,38 @@ export default function NotificacoesGestao() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.getRegistration("/")
-      .then((registro) => registro?.pushManager.getSubscription())
-      .then((inscricao) => setAtiva(Boolean(inscricao)))
-      .catch(() => {});
+    let cancelada = false;
+
+    async function sincronizarInscricao() {
+      try {
+        const registro = await navigator.serviceWorker.getRegistration("/");
+        const inscricao = await registro?.pushManager.getSubscription();
+        if (!inscricao) {
+          if (!cancelada) setAtiva(false);
+          return;
+        }
+
+        const resposta = await fetch("/api/gestao/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inscricao),
+        });
+        const resultado = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) throw new Error(resultado.erro || "Não foi possível sincronizar este dispositivo.");
+        if (!cancelada) {
+          setAtiva(true);
+          setMensagem("");
+        }
+      } catch (erro) {
+        if (!cancelada) {
+          setAtiva(false);
+          setMensagem(erro instanceof Error ? erro.message : "Não foi possível sincronizar este dispositivo.");
+        }
+      }
+    }
+
+    void sincronizarInscricao();
+    return () => { cancelada = true; };
   }, []);
 
   async function alternar() {

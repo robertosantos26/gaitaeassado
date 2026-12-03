@@ -133,7 +133,7 @@
 .g-comandas-passo { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: rgba(242,107,29,.14); color: #f26b1d; font: 800 1rem var(--f-titulo); }
 .g-comandas-card label, .g-produto-config label { display: grid; gap: .35rem; font: 600 .9rem var(--f-titulo); }
 .g-comandas-card select, .g-comandas-card input { width: 100%; min-width: 0; }
-.g-comandas-pessoas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.g-comandas-pessoas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; min-width: 0; }
 .g-comandas-ajuda { color: var(--suave); }
 .g-comandas-alerta { padding: .7rem; border-radius: 8px; background: rgba(242,107,29,.1); color: #e99561; font-size: .9rem; }
 .g-comandas-links { display: grid; gap: .55rem; }
@@ -305,7 +305,7 @@
   .g-montagem-bloco, .g-montagem-mapa article { break-inside: avoid; }
 }
 .g-modal-fundo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(0,0,0,.72); padding: 1rem; }
-.g-modal-mesa { position: relative; width: min(440px,100%); max-height: min(88vh,760px); overflow-y: auto; background: #1f1914; border: 1px solid rgba(239,221,181,.2); border-radius: 14px; padding: 1.4rem; display: grid; gap: .8rem; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.g-modal-mesa { position: relative; width: min(440px,100%); min-width: 0; max-width: 100%; max-height: min(88vh,760px); overflow-y: auto; background: #1f1914; border: 1px solid rgba(239,221,181,.2); border-radius: 14px; padding: 1.4rem; display: grid; gap: .8rem; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
 .g-modal-mesa h2 { color: #efddb5; font-size: 1.4rem; }
 .g-modal-fechar { position: absolute; top: .6rem; right: .8rem; width: 36px; height: 36px; border: 0; background: transparent; color: #f4e9cf; font-size: 1.7rem; cursor: pointer; }
 .g-modal-comandas { display: grid; gap: .4rem; }
@@ -314,7 +314,10 @@
 .g-form-mesa { padding-top: .6rem; border-top: 1px solid rgba(239,221,181,.16); }
 .g-form-mesa h3 { font-size: 1rem; color: #efddb5; }
 .g-form-mesa label { color: #f4e9cf; }
-.g-form-mesa input { color: #f4e9cf; background: #14100d; border-color: rgba(239,221,181,.25); }
+.g-form-mesa { min-width: 0; }
+.g-form-mesa label { min-width: 0; }
+.g-form-mesa input { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; color: #f4e9cf; background: #14100d; border-color: rgba(239,221,181,.25); }
+.g-form-mesa > .g-btn { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .g-modal-produto { width: min(560px,100%); max-height: min(88vh,760px); overflow-y: auto; background: #1f1914; border: 1px solid rgba(239,221,181,.2); border-radius: 14px; padding: 1.25rem; color: #f4e9cf; display: grid; gap: .9rem; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
 .g-modal-produto-cab { display: flex; justify-content: space-between; gap: 1rem; padding: .1rem 2.5rem .7rem 0; border-bottom: 1px solid rgba(239,221,181,.16); }
 .g-modal-produto-cab h2 { color: #efddb5; font-size: 1.35rem; margin: .25rem 0; }
@@ -364,7 +367,7 @@
   .g-garcom-root { width: 100%; max-width: 100%; min-width: 0; touch-action: pan-y; overscroll-behavior-x: none; }
   .g-garcom-root .g-main, .g-garcom-root .g-topo { min-width: 0; }
   .g-garcom-root .g-modal-fundo { inset: 0; width: 100vw; max-width: 100vw; padding: .75rem; overflow-x: hidden; overflow-y: auto; }
-  .g-garcom-root .g-modal-mesa { width: min(440px, calc(100vw - 1.5rem)); max-width: 100%; min-width: 0; margin-inline: auto; justify-self: center; }
+  .g-garcom-root .g-modal-mesa { width: min(440px, calc(100vw - 1.5rem)); max-width: calc(100vw - 1.5rem); min-width: 0; margin-inline: auto; justify-self: center; }
 }
 /* Mantém a tipografia operacional do garçom independente dos títulos do site público. */
 .g-garcom-root h1,

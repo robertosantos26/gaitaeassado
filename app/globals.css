@@ -226,11 +226,33 @@ a { color: inherit; }
 /* Conteúdo e transição novos apenas no computador; mobile preserva a apresentação atual. */
 .experiencia-desktop { display: none; }
 @media (min-width: 901px) {
+  .hero { display: block; height: 100svh; min-height: 640px; overflow: hidden; }
+  .hero-foto { position: absolute; z-index: 0; inset: 0; min-height: 0; }
+  .hero-foto::after {
+    background: linear-gradient(180deg, rgba(20,16,13,.12) 0%, rgba(20,16,13,.12) 34%, rgba(20,16,13,.58) 66%, rgba(20,16,13,.96) 100%);
+  }
+  .hero-texto {
+    position: absolute; z-index: 4; inset: auto 0 clamp(4.5rem, 8vh, 6rem);
+    align-items: center; text-align: center; gap: 1rem; padding: 0 2rem;
+  }
+  .hero-texto::before { inset: -12% 18% -8%; opacity: .55; }
+  .hero h1 { width: 100%; font-size: clamp(2.6rem, 4.5vw, 4.8rem); }
+  .hero-titulo-conteudo { width: 100%; max-width: 78rem; margin-inline: auto; gap: .12em; }
+  .hero-titulo-primeira { text-align: center; }
+  .hero-titulo-duplo {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+    width: min(100%, 48rem); margin-inline: auto;
+  }
+  .hero-titulo-frases { padding-right: 0; font-size: 1.12em; line-height: 1.03; text-align: left; }
+  .hero-titulo-frases > span:first-child { font-size: 1.06em; }
+  .hero-titulo-simbolo { position: static; width: 1.85em; height: 2.5em; margin-left: .22em; }
+  .hero-sub { max-width: 48rem; margin-inline: auto; font-size: clamp(1.05rem, 1.35vw, 1.25rem); text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+  .hero-acoes { justify-content: center; }
   .hero::after {
-    content: ""; position: absolute; z-index: 3; inset: auto 0 0; height: 7.5rem;
-    pointer-events: none; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    background: linear-gradient(180deg, rgba(20,16,13,0) 0%, rgba(20,16,13,.58) 55%, var(--carvao) 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 48%);
+    content: ""; position: absolute; z-index: 3; inset: auto 0 0; height: 5.5rem;
+    pointer-events: none; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(20,16,13,0) 0%, rgba(20,16,13,.45) 55%, var(--carvao) 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
   }
   .experiencia-desktop {
     display: grid; gap: 2.5rem; padding: clamp(4.5rem, 7vw, 7rem) clamp(2rem, 6vw, 6rem);

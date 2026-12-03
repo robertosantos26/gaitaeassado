@@ -52,7 +52,7 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal className="historia-corpo historia-corpo-desktop">
-            <h2 className="mask"><span>Cardápio da experiência</span></h2>
+            <h2 className="mask"><span>Um delicioso cardápio para sua experiência</span></h2>
             <div className="historia-menu">
               <p><strong>Entrada</strong><span>Linguiça campeira e pão colonial.</span></p>
               <p><strong>Cortes na brasa</strong><span>Bife de chorizo, frango no espeto, panceta de porco, costelão e paleta de cordeiro.</span></p>

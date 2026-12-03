@@ -323,6 +323,8 @@
 .g-qtd-bebida > span { font: 600 .9rem var(--f-titulo); }
 .g-qtd-bebida > div { display: flex; align-items: center; gap: .8rem; }
 .g-qtd-bebida button { width: 34px; height: 34px; border: 1px solid rgba(239,221,181,.2); border-radius: 7px; color: #f4e9cf; background: #14100d; cursor: pointer; font-size: 1.15rem; }
+.g-qtd-bebida input { width: 3.25rem; height: 34px; padding: 0 .25rem; border: 1px solid rgba(239,221,181,.2); border-radius: 7px; color: #f4e9cf; background: #14100d; font: 700 1rem var(--f-titulo); text-align: center; }
+.g-qtd-bebida input:focus { outline: 2px solid var(--brasa); outline-offset: 2px; }
 .g-modal-produto-rodape { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: .65rem; border-top: 1px solid rgba(239,221,181,.18); }
 .g-modal-produto-rodape > span { display: grid; gap: .12rem; color: #c2b69f; font-size: .85rem; }
 .g-modal-produto-rodape strong { color: #f26b1d; font: 800 1.2rem var(--f-titulo); }

@@ -16,6 +16,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
   const [carrinho, setCarrinho] = useState<LinhaCarrinho[]>([]);
   const [produtoAtual, setProdutoAtual] = useState<Produto | null>(null);
   const [quantidadeNova, setQuantidadeNova] = useState(1);
+  const [quantidadeDigitada, setQuantidadeDigitada] = useState("1");
   const [lote, setLote] = useState("");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -26,7 +27,18 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
   const totalGravado = itensIniciais.filter((i) => i.status === "ativo").reduce((s, i) => s + i.preco_unit_centavos * i.quantidade, 0);
   const totalModal = produtoAtual ? produtoAtual.preco_centavos * quantidadeNova : 0;
 
-  function escolherProduto(p: Produto) { setProdutoAtual(p); setQuantidadeNova(1); setErro(""); }
+  function escolherProduto(p: Produto) { setProdutoAtual(p); setQuantidadeNova(1); setQuantidadeDigitada("1"); setErro(""); }
+  function ajustarQuantidadeNova(valor: number) {
+    const quantidade = Math.max(1, Math.min(50, valor));
+    setQuantidadeNova(quantidade);
+    setQuantidadeDigitada(String(quantidade));
+  }
+  function digitarQuantidadeNova(valor: string) {
+    const digitos = valor.replace(/\D/g, "").slice(0, 2);
+    const quantidade = digitos ? Math.min(50, Number(digitos)) : 0;
+    setQuantidadeDigitada(digitos ? String(quantidade) : "");
+    setQuantidadeNova(quantidade);
+  }
   function adicionarRascunho() {
     if (!produtoAtual || quantidadeNova < 1 || quantidadeNova > 50) return;
     setCarrinho((atual) => {
@@ -82,9 +94,10 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
     </main>
     {produtoAtual && <div className="g-modal-fundo" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setProdutoAtual(null)}><section className="g-modal-produto" role="dialog" aria-modal="true" aria-labelledby="titulo-quantidade">
       <div className="g-modal-produto-cab"><div><span className="g-garcom-sinal">ADICIONAR À COMANDA</span><h2 id="titulo-quantidade">{produtoAtual.nome}</h2><p>{dinheiro(produtoAtual.preco_centavos)} por unidade</p></div><button type="button" className="g-modal-fechar" onClick={() => setProdutoAtual(null)} aria-label="Fechar">×</button></div>
-      <div className="g-qtd-bebida"><span>Quantidade</span><div><button type="button" aria-label="Diminuir quantidade" onClick={() => setQuantidadeNova((q) => Math.max(1, q - 1))}>−</button><b>{quantidadeNova}</b><button type="button" aria-label="Aumentar quantidade" onClick={() => setQuantidadeNova((q) => Math.min(50, q + 1))}>+</button></div></div>
-      <div className="g-modal-produto-rodape"><span>Total<strong>{dinheiro(totalModal)}</strong></span><div><button type="button" className="g-btn g-btn-claro" onClick={() => setProdutoAtual(null)}>Voltar</button><button type="button" className="g-btn g-btn-principal" onClick={adicionarRascunho}>Adicionar bebida</button></div></div>
+      <div className="g-qtd-bebida"><span>Quantidade</span><div><button type="button" aria-label="Diminuir quantidade" onClick={() => ajustarQuantidadeNova(quantidadeNova - 1)}>−</button><input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} value={quantidadeDigitada} onChange={(e) => digitarQuantidadeNova(e.target.value)} onFocus={(e) => e.currentTarget.select()} aria-label={`Quantidade de ${produtoAtual.nome}`} /><button type="button" aria-label="Aumentar quantidade" onClick={() => ajustarQuantidadeNova(quantidadeNova + 1)}>+</button></div></div>
+      <div className="g-modal-produto-rodape"><span>Total<strong>{dinheiro(totalModal)}</strong></span><div><button type="button" className="g-btn g-btn-claro" onClick={() => setProdutoAtual(null)}>Voltar</button><button type="button" className="g-btn g-btn-principal" onClick={adicionarRascunho} disabled={quantidadeNova < 1 || quantidadeNova > 50}>Adicionar bebida</button></div></div>
     </section></div>}
   </>;
 }
+
 

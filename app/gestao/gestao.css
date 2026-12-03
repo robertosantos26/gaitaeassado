@@ -69,7 +69,7 @@
 .g-form label { display: grid; gap: .3rem; font-family: var(--f-titulo); font-weight: 600; font-size: .88rem; }
 .g-form .g-btn { padding: .8rem; font-size: 1rem; }
 
-.g-garcom-root { --ink: #f4e9cf; --papel: #14100d; --branco: #1f1914; --linha: rgba(239,221,181,.18); --suave: #c2b69f; --brasa: #f26b1d; --brasa-esc: #d9570f; --verde: #8db997; --vermelho: #ff9b89; background: var(--papel); color: var(--ink); }
+.g-garcom-root { --ink: #f4e9cf; --papel: #14100d; --branco: #1f1914; --linha: rgba(239,221,181,.18); --suave: #c2b69f; --brasa: #f26b1d; --brasa-esc: #d9570f; --verde: #8db997; --vermelho: #ff9b89; background: var(--papel); color: var(--ink); overflow-x: hidden; overflow-x: clip; }
 .g-garcom-root .g-topo { min-height: 74px; border-bottom: 1px solid var(--linha); }
 .g-garcom-root .g-topo { background: #14100d; color: #f4e9cf; }
 .g-garcom-root .g-marca { color: #efddb5; text-decoration: none; }
@@ -359,6 +359,12 @@
   .g-comanda-total-atual { text-align: left; }
   .g-modal-produto-rodape { align-items: stretch; flex-direction: column; }
   .g-modal-produto-rodape > div > button { flex: 1; }
+}
+@media (max-width: 760px) {
+  .g-garcom-root { width: 100%; max-width: 100%; min-width: 0; touch-action: pan-y; overscroll-behavior-x: none; }
+  .g-garcom-root .g-main, .g-garcom-root .g-topo { min-width: 0; }
+  .g-garcom-root .g-modal-fundo { overflow-x: clip; }
+  .g-garcom-root .g-modal-mesa { width: min(440px, 100%); min-width: 0; }
 }
 /* Mantém a tipografia operacional do garçom independente dos títulos do site público. */
 .g-garcom-root h1,

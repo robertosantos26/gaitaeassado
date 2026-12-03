@@ -57,7 +57,7 @@ export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; 
   function selecionarComanda(id: string) { setVisao("mesas"); setComandaId(id); }
   function voltarMesas() { setComandaId(null); setDetalhe(null); setVisao("mesas"); }
   return <>
-    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/"><Image src="/images/logo.jpg" alt="" width={42} height={42} /><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Equipe de salão</span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
+          <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Equipe de salão</span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
     {comandaId ? (detalhe ? <ComandaPainel key={`${comandaId}-${versaoComanda}`} comanda={detalhe.comanda} itens={detalhe.itens} produtos={detalhe.produtos} onVoltar={voltarMesas} onAtualizado={() => setVersaoComanda((v) => v + 1)} /> : <main className="g-main">{erroComanda ? <p className="g-erro" role="alert">{erroComanda}</p> : <p className="g-vazio">Carregando comanda…</p>}</main>) : visao === "mesas" ? <ComandasPainel onOpen={selecionarComanda} /> : <main className="g-main g-garcom">
       <section className="g-garcom-abertura"><div><p className="g-meta">{new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p><h1>Reservas de hoje</h1></div><div className="g-garcom-resumo"><strong>{ativos.length}</strong><span>reservas · {pessoas} pessoas</span></div></section>
       {erro && <p className="g-erro" role="alert">{erro}</p>}
@@ -73,4 +73,5 @@ export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; 
     </main>}
   </>;
 }
+
 

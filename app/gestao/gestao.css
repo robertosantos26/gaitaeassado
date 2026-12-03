@@ -363,8 +363,8 @@
 @media (max-width: 760px) {
   .g-garcom-root { width: 100%; max-width: 100%; min-width: 0; touch-action: pan-y; overscroll-behavior-x: none; }
   .g-garcom-root .g-main, .g-garcom-root .g-topo { min-width: 0; }
-  .g-garcom-root .g-modal-fundo { overflow-x: clip; }
-  .g-garcom-root .g-modal-mesa { width: min(440px, 100%); min-width: 0; }
+  .g-garcom-root .g-modal-fundo { inset: 0; width: 100vw; max-width: 100vw; padding: .75rem; overflow-x: hidden; overflow-y: auto; }
+  .g-garcom-root .g-modal-mesa { width: min(440px, calc(100vw - 1.5rem)); max-width: 100%; min-width: 0; margin-inline: auto; justify-self: center; }
 }
 /* Mantém a tipografia operacional do garçom independente dos títulos do site público. */
 .g-garcom-root h1,

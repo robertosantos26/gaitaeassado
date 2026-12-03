@@ -22,7 +22,7 @@ export default function LoginForm() {
   }
 
   return <>
-    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/"><Image src="/images/logo.jpg" alt="" width={42} height={42} /><strong>Gaita e Assado</strong></a><span className="g-garcom-topo-legenda">Equipe de salão</span></header>
+    <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Equipe de salão</span></header>
     <main className="g-login g-garcom-login"><section className="g-login-caixa">
       <span className="g-garcom-sinal">ACESSO DA EQUIPE</span>
       <h1>Área dos garçons</h1><p>Entre com o código de acesso gerado pela gestão para hoje.</p>
@@ -35,4 +35,5 @@ export default function LoginForm() {
     </section></main>
   </>;
 }
+
 

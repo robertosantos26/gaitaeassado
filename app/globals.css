@@ -251,7 +251,7 @@ a { color: inherit; }
   .hero-titulo-frases { padding-right: 0; font-size: 1.12em; line-height: 1.03; text-align: left; }
   .hero-titulo-frases > span:first-child { font-size: 1.14em; }
   .hero-titulo-frases > span:last-child { font-size: calc(1em + 2px); }
-  .hero-titulo-simbolo { position: static; width: 1.85em; height: 2.5em; margin-left: .22em; }
+  .hero-titulo-simbolo { position: static; width: 1.85em; height: 2.5em; margin-left: .22em; transform: translateY(8px); }
   .hero-sub { max-width: 48rem; margin-inline: auto; font-size: clamp(1.05rem, 1.35vw, 1.25rem); text-shadow: 0 2px 14px rgba(0,0,0,.8); }
   .hero-acoes { justify-content: center; }
   .hero::after {

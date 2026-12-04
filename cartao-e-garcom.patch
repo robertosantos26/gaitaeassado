@@ -1,0 +1,507 @@
+diff --git a/app/api/garcom/comandas/[id]/itens/route.ts b/app/api/garcom/comandas/[id]/itens/route.ts
+index 751ca98..cad3e36 100644
+--- a/app/api/garcom/comandas/[id]/itens/route.ts
++++ b/app/api/garcom/comandas/[id]/itens/route.ts
+@@ -1,17 +1,18 @@
+ import { NextRequest, NextResponse } from "next/server";
+-import { garcomLogado } from "@/lib/sessao";
++import { garcomAtual } from "@/lib/sessao";
+ import { supabaseServidor } from "@/lib/supabase";
+ 
+ export const dynamic = "force-dynamic";
+ 
+ export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+-  if (!garcomLogado()) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
++  const garcom = garcomAtual();
++  if (!garcom) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
+   const b = await req.json().catch(() => ({}));
+   const lote = String(b.lote ?? "");
+   const itens = Array.isArray(b.itens) ? b.itens : [];
+   if (!/^[0-9a-f-]{36}$/i.test(lote) || !itens.length || itens.length > 30 || itens.some((x: any) => !/^[0-9a-f-]{36}$/i.test(String(x.produto_id)) || !Number.isInteger(Number(x.quantidade)) || Number(x.quantidade) < 1 || Number(x.quantidade) > 50))
+     return NextResponse.json({ erro: "Revise os itens e as quantidades do pedido." }, { status: 400 });
+-  const { data, error } = await supabaseServidor().rpc("adicionar_itens_comanda", { p_comanda: params.id, p_lote: lote, p_itens: itens });
++  const { data, error } = await supabaseServidor().rpc("adicionar_itens_comanda", { p_comanda: params.id, p_lote: lote, p_itens: itens, p_garcom: garcom.nome });
+   if (error) return NextResponse.json({ erro: error.message.includes("fechada") ? "Esta comanda já foi fechada." : "Não foi possível confirmar. Revise o cardápio e tente novamente." }, { status: 409 });
+   return NextResponse.json({ ok: true, repetido: Boolean(data?.repetido) });
+ }
+diff --git a/app/api/garcom/comandas/[id]/route.ts b/app/api/garcom/comandas/[id]/route.ts
+index 0c22b49..0a3cf4c 100644
+--- a/app/api/garcom/comandas/[id]/route.ts
++++ b/app/api/garcom/comandas/[id]/route.ts
+@@ -7,16 +7,17 @@ export const dynamic = "force-dynamic";
+ export async function GET(_req: Request, { params }: { params: { id: string } }) {
+   if (!garcomLogado()) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
+   const db = supabaseServidor();
+-  const { data: comanda, error } = await db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em").eq("id", params.id).maybeSingle();
++  const { data: comanda, error } = await db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,garcom").eq("id", params.id).maybeSingle();
+   if (error || !comanda) return NextResponse.json({ erro: "Comanda não encontrada." }, { status: 404 });
+-  const { data: lotes, error: loteErro } = await db.from("comanda_lotes").select("id").eq("comanda_id", params.id);
++  const { data: lotes, error: loteErro } = await db.from("comanda_lotes").select("id,garcom").eq("comanda_id", params.id);
+   if (loteErro) return NextResponse.json({ erro: "Não foi possível carregar os lançamentos." }, { status: 500 });
+   const ids = (lotes ?? []).map((x) => x.id);
++  const garcomDoLote = new Map((lotes ?? []).map((x) => [x.id, x.garcom as string | null]));
+   const [itens, produtos] = await Promise.all([
+-    ids.length ? db.from("comanda_itens").select("id,nome_produto,preco_unit_centavos,quantidade,status,criado_em").in("lote_id", ids).order("criado_em") : Promise.resolve({ data: [], error: null }),
++    ids.length ? db.from("comanda_itens").select("id,lote_id,nome_produto,preco_unit_centavos,quantidade,status,criado_em").in("lote_id", ids).order("criado_em") : Promise.resolve({ data: [], error: null }),
+     db.from("produtos_bebidas").select("id,nome,categoria,preco_centavos,ativo,ordem").eq("ativo", true).gt("preco_centavos", 0).order("ordem").order("nome"),
+   ]);
+   if (itens.error || produtos.error) return NextResponse.json({ erro: "Não foi possível carregar os itens da comanda." }, { status: 500 });
+-  return NextResponse.json({ comanda, itens: itens.data ?? [], produtos: produtos.data ?? [] });
++  return NextResponse.json({ comanda, itens: (itens.data ?? []).map(({ lote_id, ...i }) => ({ ...i, garcom: garcomDoLote.get(lote_id) ?? null })), produtos: produtos.data ?? [] });
+ }
+ 
+diff --git a/app/api/garcom/comandas/route.ts b/app/api/garcom/comandas/route.ts
+index c8e3f5b..9124f37 100644
+--- a/app/api/garcom/comandas/route.ts
++++ b/app/api/garcom/comandas/route.ts
+@@ -1,5 +1,5 @@
+ import { NextRequest, NextResponse } from "next/server";
+-import { garcomLogado } from "@/lib/sessao";
++import { garcomAtual, garcomLogado } from "@/lib/sessao";
+ import { supabaseServidor } from "@/lib/supabase";
+ 
+ export const dynamic = "force-dynamic";
+@@ -10,22 +10,27 @@ export async function GET() {
+   const [mesas, produtos, comandas] = await Promise.all([
+     db.from("mesas").select("numero,nome").eq("ativa", true).order("numero"),
+     db.from("produtos_bebidas").select("id,nome,categoria,preco_centavos,ativo,ordem").eq("ativo", true).order("ordem").order("nome"),
+-    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em").eq("status", "aberta").order("criada_em", { ascending: false }).limit(60),
++    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,garcom").eq("status", "aberta").order("criada_em", { ascending: false }).limit(60),
+   ]);
+   if (mesas.error || produtos.error || comandas.error) return NextResponse.json({ erro: "Não foi possível carregar mesas, cardápio e comandas." }, { status: 500 });
+   return NextResponse.json({ mesas: mesas.data, produtos: produtos.data, comandas: comandas.data });
+ }
+ 
+ export async function POST(req: NextRequest) {
+-  if (!garcomLogado()) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
++  const garcom = garcomAtual();
++  if (!garcom) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
+   const b = await req.json().catch(() => ({}));
+   const mesa = Number(b.mesa);
++  const cartao = Number(b.cartao);
+   const adultos = Number(b.adultos);
+   const criancas = Number(b.criancas);
++  if (!Number.isInteger(cartao) || cartao < 1 || cartao > 9999)
++    return NextResponse.json({ erro: "Digite o número do cartão (de 1 a 9999)." }, { status: 400 });
+   if (![mesa, adultos, criancas].every(Number.isInteger) || mesa < 1 || adultos < 0 || criancas < 0 || adultos + criancas < 1 || adultos + criancas > 30)
+     return NextResponse.json({ erro: "Informe a mesa e de 1 a 30 pessoas." }, { status: 400 });
+-  const { data, error } = await supabaseServidor().rpc("abrir_comanda", { p_mesa: mesa, p_adultos: adultos, p_criancas: criancas });
+-  if (error || !data) return NextResponse.json({ erro: error?.message?.includes("Mesa indisponível") ? "Mesa indisponível." : "Não foi possível abrir a comanda. Confira se a migração de comandas foi executada." }, { status: 500 });
++  const { data, error } = await supabaseServidor().rpc("abrir_comanda", { p_mesa: mesa, p_numero: cartao, p_adultos: adultos, p_criancas: criancas, p_garcom: garcom.nome });
++  if (error?.message?.includes("Cartão já está em uso"))
++    return NextResponse.json({ erro: `O cartão ${cartao} já está em uso numa comanda aberta. Confira o número ou peça ao caixa para fechar a comanda anterior.` }, { status: 409 });
++  if (error || !data) return NextResponse.json({ erro: error?.message?.includes("Mesa indisponível") ? "Mesa indisponível." : "Não foi possível abrir a comanda. Confira se a migração cartao-garcom.sql foi executada." }, { status: 500 });
+   return NextResponse.json({ ok: true, comanda: data }, { status: 201 });
+ }
+-
+diff --git a/app/api/garcom/login/route.ts b/app/api/garcom/login/route.ts
+index df53f02..b495b80 100644
+--- a/app/api/garcom/login/route.ts
++++ b/app/api/garcom/login/route.ts
+@@ -1,9 +1,10 @@
+ import { NextRequest, NextResponse } from "next/server";
+-import { COOKIE_GARCOM, criarTokenGarcom, iguais, hojeSP } from "@/lib/sessao";
++import { COOKIE_GARCOM, criarTokenGarcom, iguais, hojeSP, limparNomeGarcom } from "@/lib/sessao";
+ import { supabaseServidor } from "@/lib/supabase";
+ 
+ export const dynamic = "force-dynamic";
+ 
++// Duas etapas: 1) só o código do dia (confere e pede o nome); 2) código + nome (cria a sessão).
+ export async function POST(req: NextRequest) {
+   const b = await req.json().catch(() => ({}));
+   const codigo = String(b.codigo ?? "").trim();
+@@ -18,9 +19,14 @@ export async function POST(req: NextRequest) {
+     return NextResponse.json({ ok: false, erro: "Código inválido para hoje. Peça o código atualizado à gestão." }, { status: 401 });
+   }
+ 
+-  const res = NextResponse.json({ ok: true });
+-  res.cookies.set({ name: COOKIE_GARCOM.nome, value: criarTokenGarcom(data), httpOnly: true,
++  if (b.nome === undefined) return NextResponse.json({ ok: true, etapa: "nome" });
++
++  const nome = limparNomeGarcom(b.nome);
++  if (!nome)
++    return NextResponse.json({ ok: false, erro: "Digite seu nome (somente letras, de 2 a 30 caracteres)." }, { status: 400 });
++
++  const res = NextResponse.json({ ok: true, nome });
++  res.cookies.set({ name: COOKIE_GARCOM.nome, value: criarTokenGarcom(data, nome), httpOnly: true,
+     secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: COOKIE_GARCOM.duracao });
+   return res;
+ }
+-
+diff --git a/app/api/gestao/comandas/route.ts b/app/api/gestao/comandas/route.ts
+index b83e37c..cc4377a 100644
+--- a/app/api/gestao/comandas/route.ts
++++ b/app/api/gestao/comandas/route.ts
+@@ -8,22 +8,23 @@ export async function GET() {
+   if (!logado()) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
+   const db = supabaseServidor();
+   const [comandas, produtos, mesas] = await Promise.all([
+-    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,paga_em").order("criada_em", { ascending: false }).limit(150),
++    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,paga_em,garcom").order("criada_em", { ascending: false }).limit(150),
+     db.from("produtos_bebidas").select("id,nome,categoria,preco_centavos,ativo,ordem").order("ordem").order("nome"),
+     db.from("mesas").select("*").order("numero"),
+   ]);
+   if (comandas.error || produtos.error || mesas.error) return NextResponse.json({ erro: "Não foi possível carregar comandas, mesas e cardápio." }, { status: 500 });
+   const ids = (comandas.data ?? []).map((x) => x.id);
+-  const { data: lotes, error: loteErro } = ids.length ? await db.from("comanda_lotes").select("id,comanda_id").in("comanda_id", ids) : { data: [], error: null };
++  const { data: lotes, error: loteErro } = ids.length ? await db.from("comanda_lotes").select("id,comanda_id,garcom").in("comanda_id", ids) : { data: [], error: null };
+   if (loteErro) return NextResponse.json({ erro: "Não foi possível carregar os lançamentos." }, { status: 500 });
+   const loteIds = (lotes ?? []).map((x) => x.id);
+   const { data: itens, error: itensErro } = loteIds.length ? await db.from("comanda_itens").select("id,lote_id,nome_produto,preco_unit_centavos,quantidade,status,motivo_cancelamento,criado_em").in("lote_id", loteIds).order("criado_em") : { data: [], error: null };
+   if (itensErro) return NextResponse.json({ erro: "Não foi possível carregar os itens." }, { status: 500 });
+   const comandaLotes = new Map((lotes ?? []).map((x) => [x.id, x.comanda_id]));
++  const garcomDoLote = new Map((lotes ?? []).map((x) => [x.id, x.garcom as string | null]));
+   const itensPorComanda: Record<string, any[]> = {};
+   for (const item of itens ?? []) {
+     const id = comandaLotes.get(item.lote_id);
+-    if (id) (itensPorComanda[id] ??= []).push(item);
++    if (id) (itensPorComanda[id] ??= []).push({ ...item, garcom: garcomDoLote.get(item.lote_id) ?? null });
+   }
+   return NextResponse.json({ comandas: (comandas.data ?? []).map((x) => ({ ...x, itens: itensPorComanda[x.id] ?? [] })), produtos: produtos.data ?? [], mesas: mesas.data ?? [] });
+ }
+diff --git a/app/garcom/page.tsx b/app/garcom/page.tsx
+index 9bc2ae9..66d0852 100644
+--- a/app/garcom/page.tsx
++++ b/app/garcom/page.tsx
+@@ -1,17 +1,18 @@
+ import { redirect } from "next/navigation";
+-import { garcomLogado, hojeSP } from "@/lib/sessao";
++import { garcomAtual, hojeSP } from "@/lib/sessao";
+ import { supabaseServidor } from "@/lib/supabase";
+ import PainelGarcom from "@/components/garcom/Painel";
+ 
+ export const dynamic = "force-dynamic";
+ 
+ export default async function GarcomPage() {
+-  if (!garcomLogado()) redirect("/garcom/login");
++  const garcom = garcomAtual();
++  if (!garcom) redirect("/garcom/login");
+   const data = hojeSP();
+   const { data: reservas, error } = await supabaseServidor().from("reservas")
+     .select("id,codigo,nome,telefone,adultos,criancas,idades_criancas,observacoes,status")
+     .eq("data", data).in("status", ["confirmada", "compareceu"]).order("criado_em", { ascending: true });
+   if (error) return <main className="g-main"><p className="g-erro">Não foi possível carregar as reservas. Confira a conexão com o banco de dados.</p></main>;
+-  return <PainelGarcom data={data} reservas={reservas ?? []} />;
++  return <PainelGarcom data={data} nome={garcom.nome} reservas={reservas ?? []} />;
+ }
+ 
+diff --git a/app/gestao/gestao.css b/app/gestao/gestao.css
+index eaf3a8a..905a2ea 100644
+--- a/app/gestao/gestao.css
++++ b/app/gestao/gestao.css
+@@ -377,5 +377,16 @@
+   font-weight: 800;
+   letter-spacing: -.01em;
+   line-height: 1.2;
+-}
++}
+ 
++/* Cartão numerado e rastreio por garçom */
++.g-cartao-campo { display: grid; gap: .35rem; }
++.g-cartao-campo input { font-size: 1.6rem; font-weight: 700; text-align: center; letter-spacing: .08em; }
++.g-por-garcom { display: grid; gap: .5rem; margin: 0 0 1rem; }
++.g-por-garcom h2 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
++.g-por-garcom > div { display: flex; flex-wrap: wrap; gap: .5rem; }
++.g-por-garcom button { display: grid; gap: .1rem; text-align: left; padding: .55rem .8rem; border-radius: 10px; border: 1px solid rgba(239,221,181,.2); background: rgba(255,255,255,.04); color: inherit; cursor: pointer; }
++.g-por-garcom button.ativa { border-color: #efddb5; background: rgba(239,221,181,.12); }
++.g-por-garcom button span { font-weight: 700; }
++.g-por-garcom button small { color: var(--suave); }
++.g-pedido-linha small { display: block; color: var(--suave); }
+diff --git a/components/garcom/ComandaPainel.tsx b/components/garcom/ComandaPainel.tsx
+index e724448..9439e31 100644
+--- a/components/garcom/ComandaPainel.tsx
++++ b/components/garcom/ComandaPainel.tsx
+@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
+ import { useRouter } from "next/navigation";
+ 
+ type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number };
+-type Item = { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string };
++type Item = { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string };
+ type LinhaCarrinho = { produto: Produto; quantidade: number };
+-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
++type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null };
+ const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+ 
+ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos, onVoltar, onAtualizado }: { comanda: Comanda; itens: Item[]; produtos: Produto[]; onVoltar: () => void; onAtualizado: () => void }) {
+@@ -57,7 +57,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
+   async function confirmar() {
+     if (!carrinho.length || ocupado) return;
+     const resumo = carrinho.map((l) => `${l.quantidade} × ${l.produto.nome}`).join("\n");
+-    if (!window.confirm(`Confirmar este pedido para a comanda #${comanda.numero}?\n\n${resumo}\n\nTotal: ${dinheiro(totalNovo)}`)) return;
++    if (!window.confirm(`Confirmar este pedido para o cartão ${comanda.numero}?\n\n${resumo}\n\nTotal: ${dinheiro(totalNovo)}`)) return;
+     setErro(""); setOcupado(true);
+     const idLote = lote || crypto.randomUUID(); setLote(idLote);
+     try {
+@@ -72,7 +72,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
+ 
+   return <>
+     <main className="g-main g-comanda-main">
+-      <section className="g-comanda-titulo"><button type="button" onClick={onVoltar} className="g-garcom-voltar">‹ Voltar ao mapa de mesas</button><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Comanda <b>#{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
++      <section className="g-comanda-titulo"><button type="button" onClick={onVoltar} className="g-garcom-voltar">‹ Voltar ao mapa de mesas</button><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Cartão <b>{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças{comanda.garcom ? ` · aberta por ${comanda.garcom}` : ""}</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
+       {comanda.status !== "aberta" && <p className="g-erro">Esta comanda foi encerrada. Fale com o caixa para qualquer ajuste.</p>}
+       {erro && <p className="g-erro" role="alert">{erro}</p>}
+       <div className="g-comanda-colunas">
+@@ -84,7 +84,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
+         </section>
+         <aside className="g-comandas-card g-pedido-card">
+           <div className="g-comandas-card-top"><span className="g-comandas-passo">✓</span><div><h2>Revisar pedido</h2><p>Confira antes de enviar à comanda.</p></div></div>
+-          <div className="g-pedido-gravado"><h3>Já lançados</h3>{itensIniciais.length ? itensIniciais.map((i) => <div className={`g-pedido-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span>{i.quantidade} × {i.nome_produto}{i.status === "cancelado" && <small>Cancelado pelo caixa</small>}</span><b>{dinheiro(i.preco_unit_centavos * i.quantidade)}</b></div>) : <p>Nenhum item lançado.</p>}</div>
++          <div className="g-pedido-gravado"><h3>Já lançados</h3>{itensIniciais.length ? itensIniciais.map((i) => <div className={`g-pedido-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span>{i.quantidade} × {i.nome_produto}{i.garcom && <small>Lançado por {i.garcom}</small>}{i.status === "cancelado" && <small>Cancelado pelo caixa</small>}</span><b>{dinheiro(i.preco_unit_centavos * i.quantidade)}</b></div>) : <p>Nenhum item lançado.</p>}</div>
+           <div className="g-pedido-rascunho"><h3>Novo pedido <small>{carrinho.reduce((s, l) => s + l.quantidade, 0)} itens</small></h3>{carrinho.length ? carrinho.map((l) => <div className="g-pedido-linha" key={l.produto.id}><span>{l.quantidade} × {l.produto.nome}<small>{dinheiro(l.produto.preco_centavos * l.quantidade)}</small></span><div className="g-pedido-qtd"><button type="button" onClick={() => mudarQuantidade(l, -1)} aria-label={`Remover uma unidade de ${l.produto.nome}`}>−</button><b>{l.quantidade}</b><button type="button" onClick={() => mudarQuantidade(l, 1)} aria-label={`Adicionar uma unidade de ${l.produto.nome}`}>+</button></div></div>) : <p>Adicione bebidas para montar o pedido.</p>}</div>
+           <div className="g-pedido-total"><span>Total do novo pedido</span><strong>{dinheiro(totalNovo)}</strong></div>
+           <button className="g-btn g-btn-principal g-pedido-confirmar" disabled={!carrinho.length || ocupado || comanda.status !== "aberta"} onClick={confirmar}>{ocupado ? "Enviando pedido…" : "Confirmar pedido na comanda"}</button>
+diff --git a/components/garcom/ComandasPainel.tsx b/components/garcom/ComandasPainel.tsx
+index d267d55..5ab8a31 100644
+--- a/components/garcom/ComandasPainel.tsx
++++ b/components/garcom/ComandasPainel.tsx
+@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
+ 
+ type Mesa = { numero: number; nome: string };
+ type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
+-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
++type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null };
+ 
+ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => void }) {
+   const router = useRouter();
+@@ -14,6 +14,7 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
+   const [comandas, setComandas] = useState<Comanda[]>([]);
+   const [busca, setBusca] = useState("");
+   const [mesaAtual, setMesaAtual] = useState<Mesa | null>(null);
++  const [cartao, setCartao] = useState("");
+   const [adultos, setAdultos] = useState(1);
+   const [criancas, setCriancas] = useState(0);
+   const [erro, setErro] = useState("");
+@@ -39,12 +40,12 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
+   const livres = filtradas.filter((m) => (porMesa[m.numero] ?? []).length === 0);
+   const semPreco = produtos.filter((p) => p.preco_centavos <= 0).length;
+ 
+-  function escolherMesa(m: Mesa) { setErro(""); setAdultos(1); setCriancas(0); setMesaAtual(m); }
++  function escolherMesa(m: Mesa) { setErro(""); setCartao(""); setAdultos(1); setCriancas(0); setMesaAtual(m); }
+   async function abrir(e: React.FormEvent) {
+     e.preventDefault(); if (!mesaAtual) return;
+     setErro(""); setOcupado(true);
+     try {
+-      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: mesaAtual.numero, adultos, criancas }) });
++      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: mesaAtual.numero, cartao: Number(cartao), adultos, criancas }) });
+       const data = await res.json();
+       if (res.status === 401) { router.replace("/garcom/login"); return; }
+       if (!res.ok) { setErro(data.erro || "Não foi possível abrir a comanda."); return; }
+@@ -63,7 +64,7 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
+         const dividida = lista.length > 1;
+         return <button key={m.numero} className={`g-mesa-tile ${dividida ? "dividida" : "ocupada"}`} onClick={() => escolherMesa(m)} aria-label={`${m.nome}, ${lista.length} comanda(s) aberta(s)`}>
+           {dividida && <svg className="g-mesa-cadeado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12v11H6z" /></svg>}
+-          <b>{String(m.numero).padStart(2, "0")}</b><small>{lista.length === 1 ? `#${lista[0].numero}` : `${lista.length} comandas`}</small>
++          <b>{String(m.numero).padStart(2, "0")}</b><small>{lista.length === 1 ? `Cartão ${lista[0].numero}` : `${lista.length} comandas`}</small>
+         </button>;
+       })}</div>}
+     </section>
+@@ -74,8 +75,8 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
+     {mesaAtual && <div className="g-modal-fundo" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setMesaAtual(null)}><section className="g-modal-mesa" role="dialog" aria-modal="true" aria-labelledby="titulo-mesa">
+       <button type="button" className="g-modal-fechar" onClick={() => setMesaAtual(null)} aria-label="Fechar">×</button>
+       <span className="g-garcom-sinal">{mesaAtual.nome.toLocaleUpperCase("pt-BR")}</span><h2 id="titulo-mesa">Comandas da mesa</h2>
+-      {(porMesa[mesaAtual.numero] ?? []).length > 0 && <div className="g-modal-comandas">{(porMesa[mesaAtual.numero] ?? []).map((c) => <button key={c.id} onClick={() => { setMesaAtual(null); onOpen(c.id); }}><span><b>Continuar #{c.numero}</b><small>{c.adultos} adultos · {c.criancas} crianças</small></span><span>›</span></button>)}</div>}
+-      <form className="g-form g-form-mesa" onSubmit={abrir}><h3>{porMesa[mesaAtual.numero]?.length ? "Abrir outra comanda nesta mesa" : "Nova comanda"}</h3><div className="g-comandas-pessoas"><label>Adultos<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={adultos} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAdultos(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label><label>Crianças<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={criancas} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setCriancas(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label></div><p className="g-comandas-ajuda">Total: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>{erro && <p className="g-erro" role="alert">{erro}</p>}<button className="g-btn g-btn-principal" disabled={ocupado || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir comanda"}</button></form>
++      {(porMesa[mesaAtual.numero] ?? []).length > 0 && <div className="g-modal-comandas">{(porMesa[mesaAtual.numero] ?? []).map((c) => <button key={c.id} onClick={() => { setMesaAtual(null); onOpen(c.id); }}><span><b>Continuar cartão {c.numero}</b><small>{c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</small></span><span>›</span></button>)}</div>}
++      <form className="g-form g-form-mesa" onSubmit={abrir}><h3>{porMesa[mesaAtual.numero]?.length ? "Abrir outra comanda nesta mesa" : "Nova comanda"}</h3><label className="g-cartao-campo">Número do cartão<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" maxLength={4} required autoFocus value={cartao} onChange={(e) => setCartao(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="Ex.: 27" /></label><div className="g-comandas-pessoas"><label>Adultos<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={adultos} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAdultos(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label><label>Crianças<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={criancas} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setCriancas(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label></div><p className="g-comandas-ajuda">Total: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>{erro && <p className="g-erro" role="alert">{erro}</p>}<button className="g-btn g-btn-principal" disabled={ocupado || !cartao || Number(cartao) < 1 || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir comanda"}</button></form>
+     </section></div>}
+   </main>;
+ }
+diff --git a/components/garcom/LoginForm.tsx b/components/garcom/LoginForm.tsx
+index 122bb83..5ee571e 100644
+--- a/components/garcom/LoginForm.tsx
++++ b/components/garcom/LoginForm.tsx
+@@ -7,15 +7,18 @@ import { useState } from "react";
+ export default function LoginForm() {
+   const router = useRouter();
+   const [codigo, setCodigo] = useState("");
++  const [nome, setNome] = useState("");
++  const [etapa, setEtapa] = useState<"codigo" | "nome">("codigo");
+   const [erro, setErro] = useState("");
+   const [ocupado, setOcupado] = useState(false);
+ 
+   async function entrar(e: React.FormEvent) {
+     e.preventDefault(); setErro(""); setOcupado(true);
+     try {
+-      const res = await fetch("/api/garcom/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo }) });
++      const res = await fetch("/api/garcom/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(etapa === "codigo" ? { codigo } : { codigo, nome }) });
+       const j = await res.json();
+       if (!res.ok) { setErro(j.erro || "Não foi possível entrar."); return; }
++      if (etapa === "codigo") { setEtapa("nome"); return; }
+       router.replace("/garcom"); router.refresh();
+     } catch { setErro("Sem conexão. Tente novamente."); }
+     finally { setOcupado(false); }
+@@ -25,15 +28,17 @@ export default function LoginForm() {
+     <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Equipe de salão</span></header>
+     <main className="g-login g-garcom-login"><section className="g-login-caixa">
+       <span className="g-garcom-sinal">ACESSO DA EQUIPE</span>
+-      <h1>Área dos garçons</h1><p>Entre com o código de acesso gerado pela gestão para hoje.</p>
++      <h1>Área dos garçons</h1>
++      <p>{etapa === "codigo" ? "Entre com o código de acesso gerado pela gestão para hoje." : "Código confirmado. Agora informe seu nome: todos os pedidos que você lançar ficam registrados com ele."}</p>
+       <form className="g-form" onSubmit={entrar}>
+-        <label>Código de acesso<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4}" maxLength={4} required value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="••••" /></label>
++        {etapa === "codigo"
++          ? <label>Código de acesso<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4}" maxLength={4} required autoFocus value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="••••" /></label>
++          : <label>Seu nome<input type="text" autoComplete="given-name" autoCapitalize="words" maxLength={30} minLength={2} required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: João" /></label>}
+         {erro && <p className="g-erro" role="alert">{erro}</p>}
+-        <button className="g-btn g-btn-principal" disabled={ocupado}>{ocupado ? "Validando código…" : "Acessar reservas"}</button>
++        <button className="g-btn g-btn-principal" disabled={ocupado || (etapa === "nome" && nome.trim().length < 2)}>{ocupado ? (etapa === "codigo" ? "Validando código…" : "Entrando…") : (etapa === "codigo" ? "Continuar" : "Acessar o salão")}</button>
++        {etapa === "nome" && <button type="button" className="g-garcom-voltar" onClick={() => { setEtapa("codigo"); setErro(""); }}>‹ Trocar código</button>}
+       </form>
+       <a className="g-garcom-voltar" href="/">Voltar ao site</a>
+     </section></main>
+   </>;
+ }
+-
+-
+diff --git a/components/garcom/Painel.tsx b/components/garcom/Painel.tsx
+index 9c0f346..af88b4a 100644
+--- a/components/garcom/Painel.tsx
++++ b/components/garcom/Painel.tsx
+@@ -7,12 +7,12 @@ import ComandasPainel from "@/components/garcom/ComandasPainel";
+ import ComandaPainel from "@/components/garcom/ComandaPainel";
+ 
+ type Reserva = { id: string; codigo: string; nome: string; telefone: string; adultos: number; criancas: number; idades_criancas: number[]; observacoes: string | null; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
+-type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string }; itens: { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number }[] };
++type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null }; itens: { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number }[] };
+ const rotulo = { confirmada: "Aguardando", compareceu: "Chegou", cancelada: "Cancelada", nao_compareceu: "Não veio" };
+ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+ const fone = (t: string) => t.length === 11 ? `(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}` : t;
+ 
+-export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; data: string }) {
++export default function PainelGarcom({ reservas, data, nome }: { reservas: Reserva[]; data: string; nome: string }) {
+   const router = useRouter();
+   const [erro, setErro] = useState("");
+   const [ocupado, setOcupado] = useState("");
+@@ -57,7 +57,7 @@ export default function PainelGarcom({ reservas, data }: { reservas: Reserva[];
+   function selecionarComanda(id: string) { setVisao("mesas"); setComandaId(id); }
+   function voltarMesas() { setComandaId(null); setDetalhe(null); setVisao("mesas"); }
+   return <>
+-          <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Equipe de salão</span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
++          <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Garçom: <b>{nome}</b></span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Trocar garçom</button></header>
+     {comandaId ? (detalhe ? <ComandaPainel key={`${comandaId}-${versaoComanda}`} comanda={detalhe.comanda} itens={detalhe.itens} produtos={detalhe.produtos} onVoltar={voltarMesas} onAtualizado={() => setVersaoComanda((v) => v + 1)} /> : <main className="g-main">{erroComanda ? <p className="g-erro" role="alert">{erroComanda}</p> : <p className="g-vazio">Carregando comanda…</p>}</main>) : visao === "mesas" ? <ComandasPainel onOpen={selecionarComanda} /> : <main className="g-main g-garcom">
+       <section className="g-garcom-abertura"><div><p className="g-meta">{new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p><h1>Reservas de hoje</h1></div><div className="g-garcom-resumo"><strong>{ativos.length}</strong><span>reservas · {pessoas} pessoas</span></div></section>
+       {erro && <p className="g-erro" role="alert">{erro}</p>}
+diff --git a/components/gestao/Comandas.tsx b/components/gestao/Comandas.tsx
+index 2001ebe..30f3cc7 100644
+--- a/components/gestao/Comandas.tsx
++++ b/components/gestao/Comandas.tsx
+@@ -7,8 +7,8 @@ import AbasGestao from "@/components/gestao/Abas";
+ type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
+ type Mesa = { numero: number; nome: string; ativa: boolean };
+ type ReservaMesa = { id: string; codigo: string; nome: string; adultos: number; criancas: number; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
+-type Item = { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; motivo_cancelamento: string | null };
+-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: "aberta" | "paga" | "cancelada"; criada_em: string; paga_em: string | null; itens: Item[] };
++type Item = { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; motivo_cancelamento: string | null };
++type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: "aberta" | "paga" | "cancelada"; criada_em: string; paga_em: string | null; garcom: string | null; itens: Item[] };
+ const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+ const reaisParaCentavos = (s: string) => Math.round(Number(s.replace(",", ".")) * 100);
+ 
+@@ -36,7 +36,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
+   }
+   useEffect(() => { carregar().catch(() => setErro("Sem conexão com o sistema.")); }, [reservas]);
+ 
+-  const visiveis = useMemo(() => comandas.filter((c) => c.status === filtro && (!busca || String(c.numero).includes(busca.replace(/\D/g, "")) || String(c.mesa_numero).includes(busca.replace(/\D/g, "")))).slice(0, 80), [comandas, filtro, busca]);
++  const visiveis = useMemo(() => comandas.filter((c) => c.status === filtro && (!busca || (/\d/.test(busca) && (String(c.numero).includes(busca.replace(/\D/g, "")) || String(c.mesa_numero).includes(busca.replace(/\D/g, "")))) || [c.garcom, ...c.itens.map((i) => i.garcom)].some((g) => g?.toLocaleLowerCase("pt-BR").includes(busca.trim().toLocaleLowerCase("pt-BR"))))).slice(0, 80), [comandas, filtro, busca]);
+   const plano = useMemo(() => {
+     const grupos = reservas.filter((r) => r.status === "confirmada" || r.status === "compareceu")
+       .map((r) => ({ id: r.id, nome: r.nome, codigo: r.codigo, adultos: r.adultos, criancas: r.criancas, pessoas: r.adultos + r.criancas }))
+@@ -58,6 +58,16 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
+     };
+   }, [reservas]);
+   function total(c: Comanda) { return c.itens.filter((i) => i.status === "ativo").reduce((s, i) => s + i.preco_unit_centavos * i.quantidade, 0); }
++  const porGarcom = useMemo(() => {
++    const mapa = new Map<string, { total: number; comandas: Set<string> }>();
++    for (const c of comandas.filter((x) => x.status === filtro)) for (const i of c.itens) {
++      if (i.status !== "ativo") continue;
++      const nome = i.garcom || "Sem registro";
++      const atual = mapa.get(nome) ?? { total: 0, comandas: new Set<string>() };
++      atual.total += i.preco_unit_centavos * i.quantidade; atual.comandas.add(c.id); mapa.set(nome, atual);
++    }
++    return Array.from(mapa, ([nome, v]) => ({ nome, total: v.total, comandas: v.comandas.size })).sort((x, y) => y.total - x.total);
++  }, [comandas, filtro]);
+   const totalSelecionado = comandas.filter((c) => c.status === filtro).reduce((s, c) => s + total(c), 0);
+ 
+   async function acao(body: object, chave: string, confirmacao?: string) {
+@@ -113,18 +123,19 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
+     <section className="g-comandas-capa"><div>{titulos[aba][0] && <span className="g-comandas-kicker">{titulos[aba][0]}</span>}<h1>{titulos[aba][1]}</h1></div>{aba === "comandas" && <div className="g-comandas-total-turno"><span>{filtro === "aberta" ? "Total em aberto" : "Total pago"}</span><strong>{dinheiro(totalSelecionado)}</strong></div>}</section>
+     {erro && <p className="g-erro" role="alert">{erro}</p>}
+     {aba === "comandas" && <>
+-    <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar número ou mesa" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
++    <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar cartão, mesa ou garçom" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
++    {porGarcom.length > 0 && <section className="g-por-garcom" aria-label="Lançamentos por garçom"><h2>Lançamentos por garçom</h2><div>{porGarcom.map((g) => <button type="button" key={g.nome} className={busca === g.nome ? "ativa" : ""} onClick={() => setBusca(busca === g.nome ? "" : g.nome)}><b>{g.nome}</b><span>{dinheiro(g.total)}</span><small>{g.comandas} {g.comandas === 1 ? "cartão" : "cartões"}</small></button>)}</div></section>}
+     <section className="g-caixa-comanda-lista">
+       {!visiveis.length ? <p className="g-vazio">{filtro === "aberta" ? "Nenhuma comanda aberta." : "Nenhuma comanda paga encontrada."}</p> : visiveis.map((c) => {
+          const detalhesAbertos = c.status === "aberta" || comandaExpandida === c.id;
+          return <article className={`g-caixa-comanda ${c.status === "paga" ? "paga" : ""} ${c.status === "paga" && detalhesAbertos ? "expandida" : ""}`} key={c.id}>
+            {c.status === "paga" ? <button type="button" className="g-caixa-comanda-resumo" aria-expanded={detalhesAbertos} aria-controls={`detalhes-comanda-${c.id}`} onClick={() => setComandaExpandida(detalhesAbertos ? null : c.id)}>
+-             <span className="g-comanda-resumo-info"><span className="g-comandas-kicker">PAGA</span><strong>Comanda #{c.numero}</strong><small>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</small></span>
++             <span className="g-comanda-resumo-info"><span className="g-comandas-kicker">PAGA</span><strong>Cartão {c.numero}</strong><small>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</small></span>
+              <span className="g-caixa-comanda-total">{dinheiro(total(c))}</span><span className="g-comanda-resumo-seta" aria-hidden="true">⌄</span>
+-           </button> : <header><div><span className="g-comandas-kicker">AGUARDANDO PAGAMENTO</span><h2>Comanda #{c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>}
++           </button> : <header><div><span className="g-comandas-kicker">AGUARDANDO PAGAMENTO</span><h2>Cartão {c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>}
+            {detalhesAbertos && <div id={c.status === "paga" ? `detalhes-comanda-${c.id}` : undefined}>
+-             <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
+-             <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} da comanda #${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
++             <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.garcom ? ` · lançado por ${i.garcom}` : ""}{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
++             <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} do cartão ${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
+            </div>}
+          </article>;
+        })}
+diff --git a/lib/sessao.ts b/lib/sessao.ts
+index a0b0f90..ed14967 100644
+--- a/lib/sessao.ts
++++ b/lib/sessao.ts
+@@ -38,27 +38,43 @@ function assinarGarcom(valor: string) {
+   return createHmac("sha256", segredo()).update(`garcom:${valor}`).digest("hex");
+ }
+ 
+-export function criarTokenGarcom(data: string) {
++// O nome do garçom vai dentro do cookie assinado (base64url, sem pontos), então não dá para forjar pelo navegador.
++export function limparNomeGarcom(bruto: unknown) {
++  const nome = String(bruto ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
++  if (nome.length < 2 || !/^[\p{L}][\p{L} .'-]*$/u.test(nome)) return "";
++  return nome.split(" ").map((p) => p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1).toLocaleLowerCase("pt-BR")).join(" ");
++}
++
++export function criarTokenGarcom(data: string, nome: string) {
+   const exp = String(Math.floor(Date.now() / 1000) + COOKIE_GARCOM.duracao);
+-  const valor = `${data}.${exp}`;
++  const valor = `${data}.${exp}.${Buffer.from(nome, "utf8").toString("base64url")}`;
+   return `${valor}.${assinarGarcom(valor)}`;
+ }
+ 
+-export function tokenGarcomValido(token?: string) {
++export function sessaoGarcom(token?: string): { nome: string } | null {
+   try {
+-    if (!token) return false;
+-    const [data, exp, sig] = token.split(".");
+-    if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !exp || !sig) return false;
++    if (!token) return null;
++    const partes = token.split(".");
++    if (partes.length !== 4) return null; // cookies antigos (sem nome) deixam de valer
++    const [data, exp, n, sig] = partes;
++    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !exp || !n || !sig) return null;
+     const a = Buffer.from(sig);
+-    const b = Buffer.from(assinarGarcom(`${data}.${exp}`));
+-    return a.length === b.length && timingSafeEqual(a, b) && Number(exp) > Date.now() / 1000 && data === hojeSP();
++    const b = Buffer.from(assinarGarcom(`${data}.${exp}.${n}`));
++    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
++    if (!(Number(exp) > Date.now() / 1000) || data !== hojeSP()) return null;
++    const nome = Buffer.from(n, "base64url").toString("utf8");
++    return nome ? { nome } : null;
+   } catch {
+-    return false;
++    return null;
+   }
+ }
+ 
++export function garcomAtual() {
++  return sessaoGarcom(cookies().get(COOKIE_GARCOM.nome)?.value);
++}
++
+ export function garcomLogado() {
+-  return tokenGarcomValido(cookies().get(COOKIE_GARCOM.nome)?.value);
++  return garcomAtual() !== null;
+ }
+ 
+ // Comparação de texto sem vazar informação pelo tempo de resposta

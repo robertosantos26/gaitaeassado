@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Mesa = { numero: number; nome: string };
 type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
+type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null };
 
 export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => void }) {
   const router = useRouter();
@@ -14,6 +14,7 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
   const [comandas, setComandas] = useState<Comanda[]>([]);
   const [busca, setBusca] = useState("");
   const [mesaAtual, setMesaAtual] = useState<Mesa | null>(null);
+  const [cartao, setCartao] = useState("");
   const [adultos, setAdultos] = useState(1);
   const [criancas, setCriancas] = useState(0);
   const [erro, setErro] = useState("");
@@ -39,12 +40,12 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
   const livres = filtradas.filter((m) => (porMesa[m.numero] ?? []).length === 0);
   const semPreco = produtos.filter((p) => p.preco_centavos <= 0).length;
 
-  function escolherMesa(m: Mesa) { setErro(""); setAdultos(1); setCriancas(0); setMesaAtual(m); }
+  function escolherMesa(m: Mesa) { setErro(""); setCartao(""); setAdultos(1); setCriancas(0); setMesaAtual(m); }
   async function abrir(e: React.FormEvent) {
     e.preventDefault(); if (!mesaAtual) return;
     setErro(""); setOcupado(true);
     try {
-      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: mesaAtual.numero, adultos, criancas }) });
+      const res = await fetch("/api/garcom/comandas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesa: mesaAtual.numero, cartao: Number(cartao), adultos, criancas }) });
       const data = await res.json();
       if (res.status === 401) { router.replace("/garcom/login"); return; }
       if (!res.ok) { setErro(data.erro || "Não foi possível abrir a comanda."); return; }
@@ -63,7 +64,7 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
         const dividida = lista.length > 1;
         return <button key={m.numero} className={`g-mesa-tile ${dividida ? "dividida" : "ocupada"}`} onClick={() => escolherMesa(m)} aria-label={`${m.nome}, ${lista.length} comanda(s) aberta(s)`}>
           {dividida && <svg className="g-mesa-cadeado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12v11H6z" /></svg>}
-          <b>{String(m.numero).padStart(2, "0")}</b><small>{lista.length === 1 ? `#${lista[0].numero}` : `${lista.length} comandas`}</small>
+          <b>{String(m.numero).padStart(2, "0")}</b><small>{lista.length === 1 ? `Cartão ${lista[0].numero}` : `${lista.length} comandas`}</small>
         </button>;
       })}</div>}
     </section>
@@ -74,8 +75,8 @@ export default function ComandasPainel({ onOpen }: { onOpen: (id: string) => voi
     {mesaAtual && <div className="g-modal-fundo" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setMesaAtual(null)}><section className="g-modal-mesa" role="dialog" aria-modal="true" aria-labelledby="titulo-mesa">
       <button type="button" className="g-modal-fechar" onClick={() => setMesaAtual(null)} aria-label="Fechar">×</button>
       <span className="g-garcom-sinal">{mesaAtual.nome.toLocaleUpperCase("pt-BR")}</span><h2 id="titulo-mesa">Comandas da mesa</h2>
-      {(porMesa[mesaAtual.numero] ?? []).length > 0 && <div className="g-modal-comandas">{(porMesa[mesaAtual.numero] ?? []).map((c) => <button key={c.id} onClick={() => { setMesaAtual(null); onOpen(c.id); }}><span><b>Continuar #{c.numero}</b><small>{c.adultos} adultos · {c.criancas} crianças</small></span><span>›</span></button>)}</div>}
-      <form className="g-form g-form-mesa" onSubmit={abrir}><h3>{porMesa[mesaAtual.numero]?.length ? "Abrir outra comanda nesta mesa" : "Nova comanda"}</h3><div className="g-comandas-pessoas"><label>Adultos<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={adultos} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAdultos(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label><label>Crianças<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={criancas} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setCriancas(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label></div><p className="g-comandas-ajuda">Total: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>{erro && <p className="g-erro" role="alert">{erro}</p>}<button className="g-btn g-btn-principal" disabled={ocupado || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir comanda"}</button></form>
+      {(porMesa[mesaAtual.numero] ?? []).length > 0 && <div className="g-modal-comandas">{(porMesa[mesaAtual.numero] ?? []).map((c) => <button key={c.id} onClick={() => { setMesaAtual(null); onOpen(c.id); }}><span><b>Continuar cartão {c.numero}</b><small>{c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</small></span><span>›</span></button>)}</div>}
+      <form className="g-form g-form-mesa" onSubmit={abrir}><h3>{porMesa[mesaAtual.numero]?.length ? "Abrir outra comanda nesta mesa" : "Nova comanda"}</h3><label className="g-cartao-campo">Número do cartão<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" maxLength={4} required autoFocus value={cartao} onChange={(e) => setCartao(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="Ex.: 27" /></label><div className="g-comandas-pessoas"><label>Adultos<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={adultos} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAdultos(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label><label>Crianças<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="done" maxLength={2} required value={criancas} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setCriancas(Math.min(30, Number(e.target.value.replace(/\D/g, "").slice(0, 2)) || 0))} /></label></div><p className="g-comandas-ajuda">Total: <b>{adultos + criancas} {adultos + criancas === 1 ? "pessoa" : "pessoas"}</b></p>{erro && <p className="g-erro" role="alert">{erro}</p>}<button className="g-btn g-btn-principal" disabled={ocupado || !cartao || Number(cartao) < 1 || adultos + criancas < 1 || adultos + criancas > 30}>{ocupado ? "Abrindo…" : "Abrir comanda"}</button></form>
     </section></div>}
   </main>;
 }

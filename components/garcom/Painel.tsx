@@ -7,12 +7,12 @@ import ComandasPainel from "@/components/garcom/ComandasPainel";
 import ComandaPainel from "@/components/garcom/ComandaPainel";
 
 type Reserva = { id: string; codigo: string; nome: string; telefone: string; adultos: number; criancas: number; idades_criancas: number[]; observacoes: string | null; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
-type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string }; itens: { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number }[] };
+type DetalheComanda = { comanda: { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null }; itens: { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string }[]; produtos: { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number }[] };
 const rotulo = { confirmada: "Aguardando", compareceu: "Chegou", cancelada: "Cancelada", nao_compareceu: "Não veio" };
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const fone = (t: string) => t.length === 11 ? `(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}` : t;
 
-export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; data: string }) {
+export default function PainelGarcom({ reservas, data, nome }: { reservas: Reserva[]; data: string; nome: string }) {
   const router = useRouter();
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState("");
@@ -57,7 +57,7 @@ export default function PainelGarcom({ reservas, data }: { reservas: Reserva[]; 
   function selecionarComanda(id: string) { setVisao("mesas"); setComandaId(id); }
   function voltarMesas() { setComandaId(null); setDetalhe(null); setVisao("mesas"); }
   return <>
-          <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Equipe de salão</span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Sair</button></header>
+          <header className="g-topo g-garcom-topo"><a className="g-marca" href="/" aria-label="Página inicial do Gaita e Assado"><Image src="/images/logo.jpg" alt="" width={42} height={42} /></a><span className="g-garcom-topo-legenda">Garçom: <b>{nome}</b></span><nav className="g-garcom-nav" aria-label="Área do garçom"><button className={visao === "mesas" ? "ativa" : ""} aria-pressed={visao === "mesas"} onClick={() => voltarMesas()}>Mesas</button><button className={visao === "reservas" ? "ativa" : ""} aria-pressed={visao === "reservas"} onClick={() => { setComandaId(null); setVisao("reservas"); }}>Reservas</button></nav><button className="g-btn g-btn-claro" onClick={sair}>Trocar garçom</button></header>
     {comandaId ? (detalhe ? <ComandaPainel key={`${comandaId}-${versaoComanda}`} comanda={detalhe.comanda} itens={detalhe.itens} produtos={detalhe.produtos} onVoltar={voltarMesas} onAtualizado={() => setVersaoComanda((v) => v + 1)} /> : <main className="g-main">{erroComanda ? <p className="g-erro" role="alert">{erroComanda}</p> : <p className="g-vazio">Carregando comanda…</p>}</main>) : visao === "mesas" ? <ComandasPainel onOpen={selecionarComanda} /> : <main className="g-main g-garcom">
       <section className="g-garcom-abertura"><div><p className="g-meta">{new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p><h1>Reservas de hoje</h1></div><div className="g-garcom-resumo"><strong>{ativos.length}</strong><span>reservas · {pessoas} pessoas</span></div></section>
       {erro && <p className="g-erro" role="alert">{erro}</p>}

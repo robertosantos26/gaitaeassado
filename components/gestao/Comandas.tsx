@@ -7,8 +7,8 @@ import AbasGestao from "@/components/gestao/Abas";
 type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ativo: boolean; ordem: number };
 type Mesa = { numero: number; nome: string; ativa: boolean };
 type ReservaMesa = { id: string; codigo: string; nome: string; adultos: number; criancas: number; status: "confirmada" | "compareceu" | "cancelada" | "nao_compareceu" };
-type Item = { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; motivo_cancelamento: string | null };
-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: "aberta" | "paga" | "cancelada"; criada_em: string; paga_em: string | null; itens: Item[] };
+type Item = { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; motivo_cancelamento: string | null };
+type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: "aberta" | "paga" | "cancelada"; criada_em: string; paga_em: string | null; garcom: string | null; itens: Item[] };
 const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const reaisParaCentavos = (s: string) => Math.round(Number(s.replace(",", ".")) * 100);
 
@@ -36,7 +36,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
   }
   useEffect(() => { carregar().catch(() => setErro("Sem conexão com o sistema.")); }, [reservas]);
 
-  const visiveis = useMemo(() => comandas.filter((c) => c.status === filtro && (!busca || String(c.numero).includes(busca.replace(/\D/g, "")) || String(c.mesa_numero).includes(busca.replace(/\D/g, "")))).slice(0, 80), [comandas, filtro, busca]);
+  const visiveis = useMemo(() => comandas.filter((c) => c.status === filtro && (!busca || (/\d/.test(busca) && (String(c.numero).includes(busca.replace(/\D/g, "")) || String(c.mesa_numero).includes(busca.replace(/\D/g, "")))) || [c.garcom, ...c.itens.map((i) => i.garcom)].some((g) => g?.toLocaleLowerCase("pt-BR").includes(busca.trim().toLocaleLowerCase("pt-BR"))))).slice(0, 80), [comandas, filtro, busca]);
   const plano = useMemo(() => {
     const grupos = reservas.filter((r) => r.status === "confirmada" || r.status === "compareceu")
       .map((r) => ({ id: r.id, nome: r.nome, codigo: r.codigo, adultos: r.adultos, criancas: r.criancas, pessoas: r.adultos + r.criancas }))
@@ -58,6 +58,16 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     };
   }, [reservas]);
   function total(c: Comanda) { return c.itens.filter((i) => i.status === "ativo").reduce((s, i) => s + i.preco_unit_centavos * i.quantidade, 0); }
+  const porGarcom = useMemo(() => {
+    const mapa = new Map<string, { total: number; comandas: Set<string> }>();
+    for (const c of comandas.filter((x) => x.status === filtro)) for (const i of c.itens) {
+      if (i.status !== "ativo") continue;
+      const nome = i.garcom || "Sem registro";
+      const atual = mapa.get(nome) ?? { total: 0, comandas: new Set<string>() };
+      atual.total += i.preco_unit_centavos * i.quantidade; atual.comandas.add(c.id); mapa.set(nome, atual);
+    }
+    return Array.from(mapa, ([nome, v]) => ({ nome, total: v.total, comandas: v.comandas.size })).sort((x, y) => y.total - x.total);
+  }, [comandas, filtro]);
   const totalSelecionado = comandas.filter((c) => c.status === filtro).reduce((s, c) => s + total(c), 0);
 
   async function acao(body: object, chave: string, confirmacao?: string) {
@@ -113,18 +123,19 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     <section className="g-comandas-capa"><div>{titulos[aba][0] && <span className="g-comandas-kicker">{titulos[aba][0]}</span>}<h1>{titulos[aba][1]}</h1></div>{aba === "comandas" && <div className="g-comandas-total-turno"><span>{filtro === "aberta" ? "Total em aberto" : "Total pago"}</span><strong>{dinheiro(totalSelecionado)}</strong></div>}</section>
     {erro && <p className="g-erro" role="alert">{erro}</p>}
     {aba === "comandas" && <>
-    <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar número ou mesa" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
+    <section className="g-comandas-filtros"><div className="g-comandas-tabs"><button className={filtro === "aberta" ? "ativa" : ""} onClick={() => setFiltro("aberta")}>Abertas ({comandas.filter((c) => c.status === "aberta").length})</button><button className={filtro === "paga" ? "ativa" : ""} onClick={() => setFiltro("paga")}>Pagas recentes</button></div><input type="search" placeholder="Buscar cartão, mesa ou garçom" value={busca} onChange={(e) => setBusca(e.target.value)} /></section>
+    {porGarcom.length > 0 && <section className="g-por-garcom" aria-label="Lançamentos por garçom"><h2>Lançamentos por garçom</h2><div>{porGarcom.map((g) => <button type="button" key={g.nome} className={busca === g.nome ? "ativa" : ""} onClick={() => setBusca(busca === g.nome ? "" : g.nome)}><b>{g.nome}</b><span>{dinheiro(g.total)}</span><small>{g.comandas} {g.comandas === 1 ? "cartão" : "cartões"}</small></button>)}</div></section>}
     <section className="g-caixa-comanda-lista">
       {!visiveis.length ? <p className="g-vazio">{filtro === "aberta" ? "Nenhuma comanda aberta." : "Nenhuma comanda paga encontrada."}</p> : visiveis.map((c) => {
          const detalhesAbertos = c.status === "aberta" || comandaExpandida === c.id;
          return <article className={`g-caixa-comanda ${c.status === "paga" ? "paga" : ""} ${c.status === "paga" && detalhesAbertos ? "expandida" : ""}`} key={c.id}>
            {c.status === "paga" ? <button type="button" className="g-caixa-comanda-resumo" aria-expanded={detalhesAbertos} aria-controls={`detalhes-comanda-${c.id}`} onClick={() => setComandaExpandida(detalhesAbertos ? null : c.id)}>
-             <span className="g-comanda-resumo-info"><span className="g-comandas-kicker">PAGA</span><strong>Comanda #{c.numero}</strong><small>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</small></span>
+             <span className="g-comanda-resumo-info"><span className="g-comandas-kicker">PAGA</span><strong>Cartão {c.numero}</strong><small>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</small></span>
              <span className="g-caixa-comanda-total">{dinheiro(total(c))}</span><span className="g-comanda-resumo-seta" aria-hidden="true">⌄</span>
-           </button> : <header><div><span className="g-comandas-kicker">AGUARDANDO PAGAMENTO</span><h2>Comanda #{c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>}
+           </button> : <header><div><span className="g-comandas-kicker">AGUARDANDO PAGAMENTO</span><h2>Cartão {c.numero}</h2><p>Mesa {c.mesa_numero} · {c.adultos} adultos · {c.criancas} crianças{c.garcom ? ` · aberta por ${c.garcom}` : ""}</p></div><strong className="g-caixa-comanda-total">{dinheiro(total(c))}</strong></header>}
            {detalhesAbertos && <div id={c.status === "paga" ? `detalhes-comanda-${c.id}` : undefined}>
-             <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
-             <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} da comanda #${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
+             <div className="g-caixa-linhas">{c.itens.map((i) => <div className={`g-caixa-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span><b>{i.quantidade} × {i.nome_produto}</b><small>{dinheiro(i.preco_unit_centavos)} cada{i.garcom ? ` · lançado por ${i.garcom}` : ""}{i.motivo_cancelamento ? ` · ${i.motivo_cancelamento}` : ""}</small></span><span>{dinheiro(i.preco_unit_centavos * i.quantidade)}{i.status === "ativo" && c.status === "aberta" && <button className="g-link g-cancelar-lancamento" disabled={!!ocupado} onClick={() => cancelarItem(i)}>Cancelar item</button>}</span></div>)}</div>
+             <footer><small>Aberta {new Date(c.criada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}{c.paga_em ? ` · paga ${new Date(c.paga_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}</small>{c.status === "aberta" && <button className="g-btn g-btn-principal" disabled={!!ocupado || total(c) <= 0} onClick={() => void acao({ acao: "pagar", comanda_id: c.id }, `pagar-${c.id}`, `Confirmar o pagamento de ${dinheiro(total(c))} do cartão ${c.numero}?`)}>{ocupado === `pagar-${c.id}` ? "Finalizando…" : "Confirmar pagamento"}</button>}</footer>
            </div>}
          </article>;
        })}

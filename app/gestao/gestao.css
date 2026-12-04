@@ -379,3 +379,14 @@
   line-height: 1.2;
 }
 
+/* Cartão numerado e rastreio por garçom */
+.g-cartao-campo { display: grid; gap: .35rem; }
+.g-cartao-campo input { font-size: 1.6rem; font-weight: 700; text-align: center; letter-spacing: .08em; }
+.g-por-garcom { display: grid; gap: .5rem; margin: 0 0 1rem; }
+.g-por-garcom h2 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.g-por-garcom > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.g-por-garcom button { display: grid; gap: .1rem; text-align: left; padding: .55rem .8rem; border-radius: 10px; border: 1px solid rgba(239,221,181,.2); background: rgba(255,255,255,.04); color: inherit; cursor: pointer; }
+.g-por-garcom button.ativa { border-color: #efddb5; background: rgba(239,221,181,.12); }
+.g-por-garcom button span { font-weight: 700; }
+.g-por-garcom button small { color: var(--suave); }
+.g-pedido-linha small { display: block; color: var(--suave); }

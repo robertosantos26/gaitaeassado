@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Produto = { id: string; nome: string; categoria: string; preco_centavos: number; ordem: number };
-type Item = { id: string; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string };
+type Item = { id: string; garcom: string | null; nome_produto: string; preco_unit_centavos: number; quantidade: number; status: "ativo" | "cancelado"; criado_em: string };
 type LinhaCarrinho = { produto: Produto; quantidade: number };
-type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string };
+type Comanda = { id: string; numero: number; mesa_numero: number; adultos: number; criancas: number; status: string; criada_em: string; garcom: string | null };
 const dinheiro = (n: number) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default function ComandaPainel({ comanda, itens: itensIniciais, produtos, onVoltar, onAtualizado }: { comanda: Comanda; itens: Item[]; produtos: Produto[]; onVoltar: () => void; onAtualizado: () => void }) {
@@ -57,7 +57,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
   async function confirmar() {
     if (!carrinho.length || ocupado) return;
     const resumo = carrinho.map((l) => `${l.quantidade} × ${l.produto.nome}`).join("\n");
-    if (!window.confirm(`Confirmar este pedido para a comanda #${comanda.numero}?\n\n${resumo}\n\nTotal: ${dinheiro(totalNovo)}`)) return;
+    if (!window.confirm(`Confirmar este pedido para o cartão ${comanda.numero}?\n\n${resumo}\n\nTotal: ${dinheiro(totalNovo)}`)) return;
     setErro(""); setOcupado(true);
     const idLote = lote || crypto.randomUUID(); setLote(idLote);
     try {
@@ -72,7 +72,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
 
   return <>
     <main className="g-main g-comanda-main">
-      <section className="g-comanda-titulo"><button type="button" onClick={onVoltar} className="g-garcom-voltar">‹ Voltar ao mapa de mesas</button><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Comanda <b>#{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
+      <section className="g-comanda-titulo"><button type="button" onClick={onVoltar} className="g-garcom-voltar">‹ Voltar ao mapa de mesas</button><div><div><span className="g-garcom-sinal">MESA {comanda.mesa_numero}</span><h1>Cartão <b>{comanda.numero}</b></h1><p>{comanda.adultos} adultos · {comanda.criancas} crianças{comanda.garcom ? ` · aberta por ${comanda.garcom}` : ""}</p></div><div className="g-comanda-total-atual"><small>Total confirmado</small><strong>{dinheiro(totalGravado)}</strong></div></div></section>
       {comanda.status !== "aberta" && <p className="g-erro">Esta comanda foi encerrada. Fale com o caixa para qualquer ajuste.</p>}
       {erro && <p className="g-erro" role="alert">{erro}</p>}
       <div className="g-comanda-colunas">
@@ -84,7 +84,7 @@ export default function ComandaPainel({ comanda, itens: itensIniciais, produtos,
         </section>
         <aside className="g-comandas-card g-pedido-card">
           <div className="g-comandas-card-top"><span className="g-comandas-passo">✓</span><div><h2>Revisar pedido</h2><p>Confira antes de enviar à comanda.</p></div></div>
-          <div className="g-pedido-gravado"><h3>Já lançados</h3>{itensIniciais.length ? itensIniciais.map((i) => <div className={`g-pedido-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span>{i.quantidade} × {i.nome_produto}{i.status === "cancelado" && <small>Cancelado pelo caixa</small>}</span><b>{dinheiro(i.preco_unit_centavos * i.quantidade)}</b></div>) : <p>Nenhum item lançado.</p>}</div>
+          <div className="g-pedido-gravado"><h3>Já lançados</h3>{itensIniciais.length ? itensIniciais.map((i) => <div className={`g-pedido-linha ${i.status === "cancelado" ? "cancelado" : ""}`} key={i.id}><span>{i.quantidade} × {i.nome_produto}{i.garcom && <small>Lançado por {i.garcom}</small>}{i.status === "cancelado" && <small>Cancelado pelo caixa</small>}</span><b>{dinheiro(i.preco_unit_centavos * i.quantidade)}</b></div>) : <p>Nenhum item lançado.</p>}</div>
           <div className="g-pedido-rascunho"><h3>Novo pedido <small>{carrinho.reduce((s, l) => s + l.quantidade, 0)} itens</small></h3>{carrinho.length ? carrinho.map((l) => <div className="g-pedido-linha" key={l.produto.id}><span>{l.quantidade} × {l.produto.nome}<small>{dinheiro(l.produto.preco_centavos * l.quantidade)}</small></span><div className="g-pedido-qtd"><button type="button" onClick={() => mudarQuantidade(l, -1)} aria-label={`Remover uma unidade de ${l.produto.nome}`}>−</button><b>{l.quantidade}</b><button type="button" onClick={() => mudarQuantidade(l, 1)} aria-label={`Adicionar uma unidade de ${l.produto.nome}`}>+</button></div></div>) : <p>Adicione bebidas para montar o pedido.</p>}</div>
           <div className="g-pedido-total"><span>Total do novo pedido</span><strong>{dinheiro(totalNovo)}</strong></div>
           <button className="g-btn g-btn-principal g-pedido-confirmar" disabled={!carrinho.length || ocupado || comanda.status !== "aberta"} onClick={confirmar}>{ocupado ? "Enviando pedido…" : "Confirmar pedido na comanda"}</button>

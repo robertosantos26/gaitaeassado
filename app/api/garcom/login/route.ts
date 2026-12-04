@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { COOKIE_GARCOM, criarTokenGarcom, iguais, hojeSP } from "@/lib/sessao";
+import { COOKIE_GARCOM, criarTokenGarcom, iguais, hojeSP, limparNomeGarcom } from "@/lib/sessao";
 import { supabaseServidor } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
+// Duas etapas: 1) só o código do dia (confere e pede o nome); 2) código + nome (cria a sessão).
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => ({}));
   const codigo = String(b.codigo ?? "").trim();
@@ -18,9 +19,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, erro: "Código inválido para hoje. Peça o código atualizado à gestão." }, { status: 401 });
   }
 
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set({ name: COOKIE_GARCOM.nome, value: criarTokenGarcom(data), httpOnly: true,
+  if (b.nome === undefined) return NextResponse.json({ ok: true, etapa: "nome" });
+
+  const nome = limparNomeGarcom(b.nome);
+  if (!nome)
+    return NextResponse.json({ ok: false, erro: "Digite seu nome (somente letras, de 2 a 30 caracteres)." }, { status: 400 });
+
+  const res = NextResponse.json({ ok: true, nome });
+  res.cookies.set({ name: COOKIE_GARCOM.nome, value: criarTokenGarcom(data, nome), httpOnly: true,
     secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: COOKIE_GARCOM.duracao });
   return res;
 }
-

@@ -8,22 +8,23 @@ export async function GET() {
   if (!logado()) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   const db = supabaseServidor();
   const [comandas, produtos, mesas] = await Promise.all([
-    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,paga_em").order("criada_em", { ascending: false }).limit(150),
+    db.from("comandas").select("id,numero,mesa_numero,adultos,criancas,status,criada_em,paga_em,garcom").order("criada_em", { ascending: false }).limit(150),
     db.from("produtos_bebidas").select("id,nome,categoria,preco_centavos,ativo,ordem").order("ordem").order("nome"),
     db.from("mesas").select("*").order("numero"),
   ]);
   if (comandas.error || produtos.error || mesas.error) return NextResponse.json({ erro: "Não foi possível carregar comandas, mesas e cardápio." }, { status: 500 });
   const ids = (comandas.data ?? []).map((x) => x.id);
-  const { data: lotes, error: loteErro } = ids.length ? await db.from("comanda_lotes").select("id,comanda_id").in("comanda_id", ids) : { data: [], error: null };
+  const { data: lotes, error: loteErro } = ids.length ? await db.from("comanda_lotes").select("id,comanda_id,garcom").in("comanda_id", ids) : { data: [], error: null };
   if (loteErro) return NextResponse.json({ erro: "Não foi possível carregar os lançamentos." }, { status: 500 });
   const loteIds = (lotes ?? []).map((x) => x.id);
   const { data: itens, error: itensErro } = loteIds.length ? await db.from("comanda_itens").select("id,lote_id,nome_produto,preco_unit_centavos,quantidade,status,motivo_cancelamento,criado_em").in("lote_id", loteIds).order("criado_em") : { data: [], error: null };
   if (itensErro) return NextResponse.json({ erro: "Não foi possível carregar os itens." }, { status: 500 });
   const comandaLotes = new Map((lotes ?? []).map((x) => [x.id, x.comanda_id]));
+  const garcomDoLote = new Map((lotes ?? []).map((x) => [x.id, x.garcom as string | null]));
   const itensPorComanda: Record<string, any[]> = {};
   for (const item of itens ?? []) {
     const id = comandaLotes.get(item.lote_id);
-    if (id) (itensPorComanda[id] ??= []).push(item);
+    if (id) (itensPorComanda[id] ??= []).push({ ...item, garcom: garcomDoLote.get(item.lote_id) ?? null });
   }
   return NextResponse.json({ comandas: (comandas.data ?? []).map((x) => ({ ...x, itens: itensPorComanda[x.id] ?? [] })), produtos: produtos.data ?? [], mesas: mesas.data ?? [] });
 }

@@ -68,6 +68,8 @@ consulta pelo número ou mesa, pode cancelar um lançamento com motivo registrad
 pagamento. Nesta primeira versão, o número da comanda é digitado/buscado no caixa; QR individual
 fica como próxima etapa quando o formato da impressão/recibo estiver definido.
 
+Para atualizar o cardápio conforme a carta impressa, execute `supabase/cardapio-bebidas.sql` (preços e categorias já preenchidos).
+
 ## Avisos de novas reservas no celular
 
 O Gestão envia notificações push aos dispositivos autorizados. Para ativar:

@@ -18,7 +18,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [novaMesa, setNovaMesa] = useState("");
-  const [novoProduto, setNovoProduto] = useState({ nome: "", categoria: "Sem álcool", preco: "" });
+  const [novoProduto, setNovoProduto] = useState({ nome: "", categoria: "Cervejas", preco: "" });
   const [precos, setPrecos] = useState<Record<string, string>>({});
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<"aberta" | "paga">("aberta");
@@ -106,7 +106,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
       const data = await res.json();
       if (res.status === 401) { router.replace("/gestao/login"); return; }
       if (!res.ok) { setErro(data.erro || "Não foi possível cadastrar a bebida."); return; }
-      setNovoProduto({ nome: "", categoria: "Sem álcool", preco: "" }); await carregar();
+      setNovoProduto({ nome: "", categoria: "Cervejas", preco: "" }); await carregar();
     } catch { setErro("Sem conexão. Tente novamente."); }
     finally { setOcupado(""); }
   }
@@ -163,7 +163,7 @@ export default function ComandasGestao({ aba, reservas, data }: { aba: "comandas
     </section>}
     {aba === "bebidas" && <>
     <section className="g-cardapio-gestao" id="cardapio">
-      <form className="g-novo-produto" onSubmit={criarProduto}><label>Nova bebida<input required maxLength={80} placeholder="Nome da bebida" value={novoProduto.nome} onChange={(e) => setNovoProduto((x) => ({ ...x, nome: e.target.value }))} /></label><label>Categoria<input required maxLength={40} list="categorias-bebida" value={novoProduto.categoria} onChange={(e) => setNovoProduto((x) => ({ ...x, categoria: e.target.value }))} /><datalist id="categorias-bebida"><option>Sem álcool</option><option>Vinhos</option><option>Drinks</option></datalist></label><label>Preço (R$)<input required inputMode="decimal" placeholder="0,00" value={novoProduto.preco} onChange={(e) => setNovoProduto((x) => ({ ...x, preco: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><button className="g-btn g-btn-principal" disabled={!!ocupado}>{ocupado === "novo-produto" ? "Cadastrando…" : "Adicionar bebida"}</button></form>
+      <form className="g-novo-produto" onSubmit={criarProduto}><label>Nova bebida<input required maxLength={80} placeholder="Nome da bebida" value={novoProduto.nome} onChange={(e) => setNovoProduto((x) => ({ ...x, nome: e.target.value }))} /></label><label>Categoria<input required maxLength={40} list="categorias-bebida" value={novoProduto.categoria} onChange={(e) => setNovoProduto((x) => ({ ...x, categoria: e.target.value }))} /><datalist id="categorias-bebida"><option>Águas, Sucos e Refrigerantes</option><option>Cervejas</option><option>Destilados (dose)</option><option>Coquetéis</option><option>Espumantes</option><option>Vinhos Brancos</option><option>Vinhos Tintos</option><option>Jarra e Taça</option><option>Experiência</option></datalist></label><label>Preço (R$)<input required inputMode="decimal" placeholder="0,00" value={novoProduto.preco} onChange={(e) => setNovoProduto((x) => ({ ...x, preco: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><button className="g-btn g-btn-principal" disabled={!!ocupado}>{ocupado === "novo-produto" ? "Cadastrando…" : "Adicionar bebida"}</button></form>
       <div className="g-cardapio-tabela">{produtos.map((p) => <div className="g-produto-config" key={p.id}><div><b>{p.nome}</b><small>{p.categoria}</small></div><label>Preço (R$)<input inputMode="decimal" placeholder="0,00" value={precos[p.id] ?? ""} onChange={(e) => setPrecos((a) => ({ ...a, [p.id]: e.target.value.replace(/[^\d,.]/g, "") }))} /></label><label className="g-produto-ativo"><input type="checkbox" checked={p.ativo} onChange={(e) => setProdutos((a) => a.map((x) => x.id === p.id ? { ...x, ativo: e.target.checked } : x))} />Disponível</label><button className="g-btn g-btn-claro" disabled={!!ocupado} onClick={() => void salvarProduto(p)}>{ocupado === `produto-${p.id}` ? "Salvando…" : "Salvar"}</button></div>)}</div>
     </section>
     </>}
